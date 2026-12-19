@@ -1,7 +1,7 @@
-"""Tests for the VendettaTrade plugin, run outside the game.
+"""Tests for the EVO plugin, run outside the game.
 
 The plugin runs in a real Lua 5.1 interpreter (lupa) with small stand-ins
-for the game's API. TCPSocket is backed by a real socket, so /vtrade ping
+for the game's API. TCPSocket is backed by a real socket, so /evod ping
 is tested end to end against tools/listen.py.
 
 Run:  pip install lupa pytest  &&  pytest plugins/tests
@@ -25,7 +25,7 @@ import pytest
 lua51 = pytest.importorskip("lupa.lua51")
 
 REPO = Path(__file__).resolve().parents[2]
-PLUGIN = REPO / "plugins" / "VendettaTrade"
+PLUGIN = REPO / "plugins" / "EVO"
 sys.path.insert(0, str(REPO / "tools"))
 import listen
 
@@ -87,7 +87,7 @@ Font = { H4 = 0 }
 function ShowDialog() end
 function HideDialog() end
 
--- Game data for /vtrade dump: docked at Deneb Meditation, Deneb K-5, with
+-- Game data for /evod dump: docked at Deneb Meditation, Deneb K-5, with
 -- the IDs and formats seen in game with plugin 0.2.0.
 docked = true
 function GetCurrentSystemid() return 4 end
@@ -221,7 +221,7 @@ def load_plugin(port: int, setup: str = ""):
     lua = lua51.LuaRuntime(unpack_returned_tuples=True)
     lua.execute(GAME_STUBS)
     lua.globals().TCPSocket = FakeTCPSocket
-    lua.execute(f'ini["VendettaTrade.backend_port"] = "{port}"')
+    lua.execute(f'ini["EVO.backend_port"] = "{port}"')
     if setup:
         lua.execute(setup)
     lua.execute((PLUGIN / "main.lua").read_text())
@@ -233,14 +233,20 @@ def game(monkeypatch):
     monkeypatch.chdir(PLUGIN)  # dofile("json.lua") is relative to the plugin folder
     # Nothing listens on this port, so the plugin's own connection attempt
     # at load fails quietly.
-    return load_plugin(free_port(), 'ini["VendettaTrade.capture_enabled"] = "NO"')
+    return load_plugin(free_port(), 'ini["EVO.capture_enabled"] = "NO"')
 
 
-def run(lua, *words):
-    """Type /vtrade <words> and return the new chat lines."""
+def run(lua, *words, command=None):
+    """Type /<command> <words> and return the new chat lines.
+
+    Without a command, the one the first word belongs to (/evo, /evot or
+    /evod) is used, as a player following the help would type it.
+    """
     before = len(lua.globals().chat)
     args = lua.table(*words) if words else None
-    lua.globals().commands["vtrade"](None, args)
+    if command is None:
+        command = (lua.globals().EVO.home[words[0]] if words else None) or "evo"
+    lua.globals().commands[command](None, args)
     chat = lua.globals().chat
     return [chat[i] for i in range(before + 1, len(chat) + 1)]
 
@@ -253,16 +259,16 @@ def all_chat(lua):
 def test_all_files_load(game):
     lines = run(game, "status", "files")
     text = "\n".join(lines)
-    assert "VendettaTrade 0.5.0" in text
+    assert "EVO 0.6.0" in text
     for name in ("json.lua", "outbox.lua", "net.lua", "capture.lua", "probe.lua", "query.lua"):
         assert f"{name}: loaded" in text
 
 
 def test_status_is_short(game):
-    lines = [line.removeprefix("[VendettaTrade] ") for line in run(game, "status")]
-    assert lines[0] == "VendettaTrade 0.5.0"
+    lines = [line.removeprefix("[EVO] ") for line in run(game, "status")]
+    assert lines[0] == "EVO 0.6.0"
     assert lines[1] == (
-        "  Lua files loaded [6]: verbose check file status with '/vtrade status files'"
+        "  Lua files loaded [6]: verbose check file status with '/evo status files'"
     )
     assert lines[2].startswith("  connection: off (127.0.0.1:")
     assert lines[3] == ("  acks: 0, last: never, refused: 0, unsent updates: 0 (0 KB)")
@@ -274,14 +280,14 @@ def test_status_is_short(game):
 
 
 def test_status_shows_a_failed_file(game):
-    game.execute('VendettaTrade.loaded["extra.lua"] = "FAILED: boom"')
+    game.execute('EVO.loaded["extra.lua"] = "FAILED: boom"')
     text = "\n".join(run(game, "status"))
     assert "Lua files loaded [6], FAILED [1]" in text
     assert "extra.lua: FAILED: boom" in "\n".join(run(game, "status", "files"))
 
 
 def test_json_encoder(game):
-    enc = game.eval("VendettaTrade.json.encode")
+    enc = game.eval("EVO.json.encode")
     assert enc(game.table(1, 2, 3)) == "[1,2,3]"
     assert enc(game.table_from({"b": 1, "a": True})) == '{"a":true,"b":1}'
     assert enc('he said "hi"\n\\') == r'"he said \"hi\"\n\\"'
@@ -308,7 +314,7 @@ def test_dump_shows_ids_and_market(game):
     assert "GetStationMerchInfo(0): nil; GetStationMerchInfo(n+1): nil" in text
     assert '[10] itemid=110 itemtype=9010 name="Item 10" price=100' in text
     assert "[11]" not in text
-    assert "2 more (use /vtrade dump all)" in text
+    assert "2 more (use /evod dump all)" in text
     assert 'itemid=501 itemtype=9001 name="Ferric Ore" qty=5' in text
     assert "unitcost=12 GetInventoryItemUnitCost=12" in text
     assert '[2] "Food"' in text
@@ -337,11 +343,11 @@ def test_dump_survives_api_errors(game):
 def test_dump_on_dock_only_in_debug(game):
     game.globals().fire("ENTERED_STATION")
     game.globals().fire_timers()
-    assert not any("=== VendettaTrade dump" in line for line in all_chat(game))
+    assert not any("=== EVO dump" in line for line in all_chat(game))
     run(game, "set", "debug", "yes")
     game.globals().fire("ENTERED_STATION")
     game.globals().fire_timers()
-    assert any("=== VendettaTrade dump" in line for line in all_chat(game))
+    assert any("=== EVO dump" in line for line in all_chat(game))
 
 
 def test_events_are_logged_and_saved(game):
@@ -379,8 +385,69 @@ def test_events_trace_a_trade(game):
     assert any("SECTOR_CHANGED(815) = Deneb O-3" in line for line in all_chat(game))
 
 
+def test_commands_split_by_domain(game):
+    """Decision 0017: /evo core, /evot trade, /evod debug; mining and missions reserved."""
+    registered = set(game.globals().commands.keys())
+    assert {"evo", "evot", "evom", "evos", "evod", "vtrade"} <= registered
+    core = "\n".join(run(game, "help"))
+    assert "/evo status [files]" in core and "/evo stock" in core and "/evo ledger" in core
+    assert "/evot routes" not in core and "/evod dump" not in core
+    trade = "\n".join(run(game, "help", command="evot"))
+    assert "/evot routes" in trade and "/evot here" in trade and "/evot best" in trade
+    debug = "\n".join(run(game, "help", command="evod"))
+    assert "/evod dump" in debug and "/evod ping" in debug and "/evod events" in debug
+    for name in ("evom", "evos"):
+        assert "none yet" in "\n".join(run(game, command=name))
+
+
+def test_word_under_the_wrong_command_names_the_right_one(game):
+    assert run(game, "routes", "-l", command="evo") == [
+        "[EVO] routes is under /evot: /evot routes -l"
+    ]
+    assert run(game, "dump", command="evot") == ["[EVO] dump is under /evod: /evod dump"]
+    assert run(game, "status", command="evod") == ["[EVO] status is under /evo: /evo status"]
+
+
+def test_old_command_still_works_and_names_the_new_one(game):
+    lines = run(game, "status", command="vtrade")
+    assert lines[0] == "[EVO] /vtrade status is now /evo status."
+    assert lines[1] == "[EVO] EVO 0.6.0"
+    lines = run(game, "events", "off", command="vtrade")
+    assert lines[0] == "[EVO] /vtrade events is now /evod events."
+    assert "Event display off" in lines[1]
+    assert run(game, "frobnicate", command="vtrade")[0].startswith("[EVO] /vtrade is now /evo.")
+
+
+def test_old_settings_are_copied_once(monkeypatch):
+    monkeypatch.chdir(PLUGIN)
+    lua = load_plugin(
+        free_port(),
+        'ini["VendettaTrade.capture_enabled"] = "NO"; '
+        'ini["VendettaTrade.max_price_age_days"] = "3"; '
+        'ini["EVO.capture_enabled"] = nil',
+    )
+    assert lua.eval("EVO.settings.max_price_age_days") == "3"
+    assert lua.eval("EVO.settings.capture_enabled") == "NO"
+    assert lua.eval('ini["EVO.max_price_age_days"]') == "3"
+    assert lua.eval('ini["EVO.copied_old_settings"]') == "YES"
+    # A later change under the old name (an old copy of the plugin) is not copied again.
+    lua.execute('ini["VendettaTrade.max_price_age_days"] = "9"')
+    lua.execute("EVO.LoadSettings()")
+    assert lua.eval("EVO.settings.max_price_age_days") == "3"
+
+
+def test_new_settings_win_over_old_ones(monkeypatch):
+    monkeypatch.chdir(PLUGIN)
+    lua = load_plugin(
+        free_port(),
+        'ini["EVO.capture_enabled"] = "NO"; '
+        'ini["VendettaTrade.allow_serco"] = "YES"; ini["EVO.allow_serco"] = "NO"',
+    )
+    assert lua.eval("EVO.settings.allow_serco") == "NO"
+
+
 def test_set_validates_backend_settings(game):
-    assert "[VendettaTrade] backend_port = 47701" in run(game, "set", "backend_port", "47701")
+    assert "[EVO] backend_port = 47701" in run(game, "set", "backend_port", "47701")
     assert any("Invalid value" in line for line in run(game, "set", "backend_port", "70000"))
     assert any("Invalid value" in line for line in run(game, "set", "backend_host", "bad host;"))
 
@@ -393,7 +460,7 @@ def free_port() -> int:
 
 def pump_until_done(lua, timeout=5.0):
     deadline = time.time() + timeout
-    while time.time() < deadline and lua.eval("VendettaTrade.ping_running"):
+    while time.time() < deadline and lua.eval("EVO.ping_running"):
         busy = [s.pump() for s in FakeTCPSocket.instances]
         if not any(busy):
             lua.globals().fire_timers()  # nothing left to do: let the timeout fire
@@ -432,7 +499,7 @@ def test_listener_reply():
 
 try:
     sys.path.insert(0, str(REPO / "backend" / "src"))
-    from vtrade.models.messages import parse_message
+    from evo.models.messages import parse_message
 except ImportError:  # the back end's dependencies are not installed
     parse_message = None
 
@@ -523,7 +590,7 @@ def pump(lua, until, timeout=5.0, timers=False):
 
 
 def outbox_count(lua) -> int:
-    return lua.eval("VendettaTrade.outbox.Count()")
+    return lua.eval("EVO.outbox.Count()")
 
 
 @pytest.fixture
@@ -538,14 +605,14 @@ def live(monkeypatch, ingest):
     """The plugin in game, capture on, connected to FakeIngest."""
     monkeypatch.chdir(PLUGIN)
     lua = load_plugin(ingest.port)
-    assert pump(lua, lambda: lua.eval("VendettaTrade.net.client.state") == "connected")
+    assert pump(lua, lambda: lua.eval("EVO.net.client.state") == "connected")
     assert pump(lua, lambda: ingest.types() == ["hello"])
     return lua
 
 
 def test_hello_on_connect_lists_systems(live, ingest):
     hello = ingest.lines[0]
-    assert hello["payload"]["plugin_version"] == "0.5.0"
+    assert hello["payload"]["plugin_version"] == "0.6.0"
     assert hello["payload"]["systems"] == [
         {"system_id": 4, "name": "Deneb"},
         {"system_id": 5, "name": "Eo"},
@@ -639,7 +706,7 @@ def test_capture_off_sends_nothing(live, ingest):
     pump(live, lambda: False, timeout=0.2)
     assert ingest.types() == ["hello"]
     assert outbox_count(live) == 0
-    assert live.eval("VendettaTrade.net.client.state") == "off"
+    assert live.eval("EVO.net.client.state") == "off"
 
 
 def test_nack_removes_the_message(monkeypatch):
@@ -663,14 +730,14 @@ def test_outbox_waits_while_back_end_is_down(monkeypatch):
     g = lua.globals()
     g.fire("ENTERED_STATION")
     g.fire("SECTOR_CHANGED", 815)
-    assert pump(lua, lambda: lua.eval("VendettaTrade.net.client.state") == "waiting")
+    assert pump(lua, lambda: lua.eval("EVO.net.client.state") == "waiting")
     assert outbox_count(lua) == 3
     warnings = [line for line in all_chat(lua) if "Back end not reachable" in line]
     assert len(warnings) == 1 and "3 waiting" in warnings[0]
     # More failed retries do not add chat lines.
     for _ in range(3):
         g.fire_timers()
-        pump(lua, lambda: lua.eval("VendettaTrade.net.client.state") == "waiting")
+        pump(lua, lambda: lua.eval("EVO.net.client.state") == "waiting")
     assert len([line for line in all_chat(lua) if "Back end not reachable" in line]) == 1
 
     # The back end comes up on that port: everything is sent, in order.
@@ -735,12 +802,12 @@ def test_outbox_survives_a_restart(monkeypatch):
 
 def test_outbox_ignores_other_files_and_caps_its_size(game):
     game.execute('notes[4770] = "something else\\n{\\"id\\":\\"x-1\\"}"')
-    assert game.eval("VendettaTrade.outbox.Load('Other')") == 0
-    ob = game.eval("VendettaTrade.outbox")
+    assert game.eval("EVO.outbox.Load('Other')") == 0
+    ob = game.eval("EVO.outbox")
     for i in range(5001):
         ob.Add(f'{{"char":"T","id":"t-{i}"}}')
     assert outbox_count(game) == 5000
-    assert game.eval("VendettaTrade.outbox.Entries()[1].id") == "t-1"
+    assert game.eval("EVO.outbox.Entries()[1].id") == "t-1"
     warnings = [line for line in all_chat(game) if "were dropped" in line]
     assert len(warnings) == 1
     assert "dropped because the outbox was full: 1" in "\n".join(run(game, "status"))
@@ -748,7 +815,7 @@ def test_outbox_ignores_other_files_and_caps_its_size(game):
 
 def test_connect_and_disconnect_commands(live, ingest):
     assert "Disconnected." in "\n".join(run(live, "disconnect"))
-    assert live.eval("VendettaTrade.net.client.state") == "off"
+    assert live.eval("EVO.net.client.state") == "off"
     live.globals().fire("ENTERED_STATION")
     live.globals().fire_timers()
     assert outbox_count(live) == 2  # kept, not sent
@@ -946,7 +1013,7 @@ def test_phase2_messages_pass_ingest_validation(live, ingest):
 
 
 def test_json_decoder(game):
-    decode = game.eval("VendettaTrade.json.decode")
+    decode = game.eval("EVO.json.decode")
     v = decode('{"reply":"q-1","lines":["a \\"b\\" \\u00e9","+2,592"],"n":-1.5e2,"ok":true}')
     assert v["reply"] == "q-1" and v["lines"][1] == 'a "b" \u00e9' and v["lines"][2] == "+2,592"
     assert v["n"] == -150 and v["ok"] is True
@@ -956,7 +1023,7 @@ def test_json_decoder(game):
 
 def test_query_without_connection(game):
     text = "\n".join(run(game, "routes"))
-    assert "back end not connected; try /vtrade connect" in text
+    assert "back end not connected; try /evo connect" in text
 
 
 def test_query_sends_context_and_prints_reply(live, ingest):
@@ -985,11 +1052,11 @@ def test_long_answers_are_paged(live, ingest):
     ingest.answers["stock"] = [f"line {i}" for i in range(1, 24)]
     before = len(all_chat(live))
     run(live, "stock")
-    assert pump(live, lambda: any("more: /vtrade more" in x for x in all_chat(live)))
+    assert pump(live, lambda: any("more: /evo more" in x for x in all_chat(live)))
     shown = all_chat(live)[before:]
     assert shown[:9] == [f"line {i}" for i in range(1, 10)]
-    assert shown[9] == "... 14 more: /vtrade more"
-    assert run(live, "more") == [f"line {i}" for i in range(10, 19)] + ["... 5 more: /vtrade more"]
+    assert shown[9] == "... 14 more: /evo more"
+    assert run(live, "more") == [f"line {i}" for i in range(10, 19)] + ["... 5 more: /evo more"]
     assert run(live, "more") == [f"line {i}" for i in range(19, 24)]
     assert "Nothing more to show." in "\n".join(run(live, "more"))
 
@@ -999,10 +1066,10 @@ def test_query_refused_by_an_old_back_end(monkeypatch):
     try:
         monkeypatch.chdir(PLUGIN)
         lua = load_plugin(srv.port)
-        assert pump(lua, lambda: lua.eval("VendettaTrade.net.client.state") == "connected")
+        assert pump(lua, lambda: lua.eval("EVO.net.client.state") == "connected")
         run(lua, "ledger")
         assert pump(lua, lambda: any("refused the query" in x for x in all_chat(lua)))
-        assert lua.eval("VendettaTrade.net.client.state") == "connected"
+        assert lua.eval("EVO.net.client.state") == "connected"
     finally:
         srv.close()
 
@@ -1012,7 +1079,7 @@ def test_query_timeout(monkeypatch):
     try:
         monkeypatch.chdir(PLUGIN)
         lua = load_plugin(srv.port)
-        assert pump(lua, lambda: lua.eval("VendettaTrade.net.client.state") == "connected")
+        assert pump(lua, lambda: lua.eval("EVO.net.client.state") == "connected")
         run(lua, "here")
         assert pump(lua, lambda: srv.types()[-1:] == ["query"])
         lua.globals().fire_timers()

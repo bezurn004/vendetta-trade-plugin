@@ -1,7 +1,7 @@
 [project]
-name = "vtrade"
-version = "0.5.0"
-description = "VendettaTrade back end: ingest service, database and API"
+name = "evo"
+version = "0.6.0"
+description = "EVO (Erum's Virtual Organizer) back end: ingest service, database and API"
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
 dependencies = [
@@ -24,9 +24,9 @@ dev = [
 ]
 
 [project.scripts]
-vtrade-ingest = "vtrade.ingest.server:main"
-vtrade-seed = "vtrade.seed:main"
-vtrade-api = "vtrade.api.app:main"
+evo-ingest = "evo.ingest.server:main"
+evo-seed = "evo.seed:main"
+evo-api = "evo.api.app:main"
 
 [build-system]
 requires = ["setuptools>=69"]
@@ -36,7 +36,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-vtrade = ["db/migrations/*.py", "db/migrations/*.mako", "db/migrations/versions/*.py"]
+evo = ["db/migrations/*.py", "db/migrations/*.mako", "db/migrations/versions/*.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

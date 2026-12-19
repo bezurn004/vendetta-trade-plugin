@@ -2,7 +2,7 @@
 
 Phase 1 types: hello, docked, station_snapshot, sector_changed.
 Phase 2 types: transaction, inventory_snapshot, best_price.
-Protocol v2 (Phase 3) adds query: a question from a /vtrade command,
+Protocol v2 (Phase 3) adds query: a question from a /evo command,
 answered on the connection and never stored. Events stay valid as v1.
 Any other type gets a nack.
 """

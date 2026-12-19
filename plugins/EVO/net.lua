@@ -1,6 +1,6 @@
 --[[
-  VendettaTrade - networking: the back-end client (Phase 1) and the
-  one-shot /vtrade ping test (Phase 0).
+  EVO - networking: the back-end client (Phase 1) and the
+  one-shot /evod ping test (Phase 0).
 
   TCPSocket facts from the Vendetta Lua wiki (page "TCPSocket"):
     sock = TCPSocket()
@@ -20,7 +20,7 @@
   inside pcall, and failures end in one chat line.
 ]]
 
-local VT = VendettaTrade
+local EVO = EVO
 
 local net = {}
 
@@ -56,13 +56,13 @@ function net.BuildHelloLine()
 		type = "hello",
 		ts = now,
 		char = char,
-		plugin = VT.version,
+		plugin = EVO.version,
 		payload = {
-			plugin_version = VT.version,
+			plugin_version = EVO.version,
 			test = "ping",
 		},
 	}
-	return VT.json.encode(msg) .. "\n", msg.id
+	return EVO.json.encode(msg) .. "\n", msg.id
 end
 
 --[[
@@ -172,7 +172,7 @@ end
   The back-end client (Phase 1).
 
   Keeps one connection to the ingest service open while capture is on.
-  Messages wait in VT.outbox (outbox.lua) until the server acknowledges
+  Messages wait in EVO.outbox (outbox.lua) until the server acknowledges
   them, so nothing is lost when the back end is down or restarts: on every
   connect, a hello line and then the whole outbox are sent again in order,
   and the server ignores messages it already has.
@@ -184,7 +184,7 @@ end
   because the plugin has no JSON decoder.
 
   Chat stays quiet: one line when the back end cannot be reached, one when
-  the connection comes back. /vtrade status shows the details.
+  the connection comes back. /evo status shows the details.
 ]]
 
 local CONNECT_TIMEOUT_MS = 5000 -- confirmed in Phase 0: no listener = no callback at all
@@ -207,7 +207,7 @@ local client = {
 net.client = client
 
 local function say(text)
-	print("[VendettaTrade] " .. tostring(text))
+	print("[EVO] " .. tostring(text))
 end
 
 local function now()
@@ -220,7 +220,7 @@ local function kill_timer(t)
 end
 
 local function address()
-	return tostring(VT.settings.backend_host) .. ":" .. tostring(VT.settings.backend_port)
+	return tostring(EVO.settings.backend_host) .. ":" .. tostring(EVO.settings.backend_port)
 end
 
 local function schedule_retry()
@@ -247,7 +247,7 @@ local function drop(reason, retry)
 	if retry then
 		if not client.warned_down then
 			client.warned_down = true
-			local n = VT.outbox and VT.outbox.Count() or 0
+			local n = EVO.outbox and EVO.outbox.Count() or 0
 			say("Back end not reachable at " .. address() .. " (" .. tostring(reason) ..
 				"). Updates are kept and sent when it is back; " .. n .. " waiting.")
 		end
@@ -270,8 +270,8 @@ local function push_line(line)
 end
 
 local function send_outbox()
-	if not VT.outbox then return end
-	for _, entry in ipairs(VT.outbox.Entries()) do
+	if not EVO.outbox then return end
+	for _, entry in ipairs(EVO.outbox.Entries()) do
 		if not client.sent_ids[entry.id] then
 			client.sent_ids[entry.id] = true
 			push_line(entry.line .. "\n")
@@ -286,26 +286,26 @@ local function on_connected()
 	client.last_error = nil
 	if client.warned_down then
 		client.warned_down = false
-		local n = VT.outbox and VT.outbox.Count() or 0
+		local n = EVO.outbox and EVO.outbox.Count() or 0
 		say("Back end connected at " .. address() .. "; sending " .. n .. " waiting updates.")
 	end
-	if VT.capture and VT.capture.BuildHello then
-		local ok, line = pcall(VT.capture.BuildHello)
+	if EVO.capture and EVO.capture.BuildHello then
+		local ok, line = pcall(EVO.capture.BuildHello)
 		if ok and line then push_line(line .. "\n") end
 	end
 	send_outbox()
 end
 
 local function handle_reply(line)
-	-- Answers to /vtrade queries (protocol v2) are decoded by query.lua.
+	-- Answers to /evo queries (protocol v2) are decoded by query.lua.
 	if line:find('"reply"%s*:') then
-		if VT.query then VT.query.OnReply(line) end
+		if EVO.query then EVO.query.OnReply(line) end
 		return
 	end
 	local qid = line:match('"nack"%s*:%s*"(q%-[^"]*)"')
 	if qid then
-		if VT.query then
-			VT.query.OnNack(qid, line:match('"error"%s*:%s*"(.-)"%s*[,}]') or line)
+		if EVO.query then
+			EVO.query.OnNack(qid, line:match('"error"%s*:%s*"(.-)"%s*[,}]') or line)
 		end
 		return
 	end
@@ -314,7 +314,7 @@ local function handle_reply(line)
 		client.acks = client.acks + 1
 		client.last_ack_time = now()
 		client.sent_ids[id] = nil
-		if VT.outbox then VT.outbox.Remove(id) end
+		if EVO.outbox then EVO.outbox.Remove(id) end
 		return
 	end
 	id = line:match('"nack"%s*:%s*"([^"]*)"')
@@ -323,9 +323,9 @@ local function handle_reply(line)
 	client.last_nack = tostring(id) .. ": " .. err
 	if id then
 		client.sent_ids[id] = nil
-		if VT.outbox then VT.outbox.Remove(id) end
+		if EVO.outbox then EVO.outbox.Remove(id) end
 	end
-	if VT.settings.debug == "YES" then
+	if EVO.settings.debug == "YES" then
 		say("The back end refused update " .. tostring(id) .. ": " .. err)
 	end
 end
@@ -388,8 +388,8 @@ end
 function client.Connect()
 	if client.state == "connected" or client.state == "connecting" then return end
 	kill_timer(client.retry_timer)
-	local host = VT.settings.backend_host
-	local port = tonumber(VT.settings.backend_port)
+	local host = EVO.settings.backend_host
+	local port = tonumber(EVO.settings.backend_port)
 	local ok, err = pcall(function()
 		client.state = "connecting"
 		client.sent_ids = {}
@@ -436,7 +436,7 @@ function client.Notify()
 	end
 end
 
--- Connection details for /vtrade status.
+-- Connection details for /evo status.
 function client.Info()
 	local state = client.state
 	if state == "waiting" then state = "waiting to retry" end
@@ -451,4 +451,4 @@ function client.Info()
 	}
 end
 
-VT.net = net
+EVO.net = net

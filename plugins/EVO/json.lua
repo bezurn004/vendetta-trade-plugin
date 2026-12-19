@@ -1,8 +1,8 @@
 --[[
-  VendettaTrade - minimal JSON encoder and decoder (Lua 5.1).
+  EVO - minimal JSON encoder and decoder (Lua 5.1).
 
   The plugin sends JSON. Acks are matched as plain text; the answers to
-  /vtrade queries (protocol v2) carry chat lines and are decoded with
+  /evo queries (protocol v2) carry chat lines and are decoded with
   json.decode.
 
   Supports nil, booleans, numbers, strings, arrays and string-keyed
@@ -10,7 +10,7 @@
   An empty table encodes as {}.
 ]]
 
-local VT = VendettaTrade
+local EVO = EVO
 
 local json = {}
 
@@ -220,4 +220,4 @@ function json.decode(s)
 	return v
 end
 
-VT.json = json
+EVO.json = json

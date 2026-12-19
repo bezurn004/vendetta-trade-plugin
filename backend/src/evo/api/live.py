@@ -1,8 +1,8 @@
 """WS /live: tell browsers when new data is stored.
 
-Ingest sends a PostgreSQL NOTIFY on the vtrade_live channel for each
+Ingest sends a PostgreSQL NOTIFY on the evo_live channel for each
 docking, snapshot, transaction, inventory change, best price and sector
-change it stores (vtrade.ingest.server). One listener connection per API
+change it stores (evo.ingest.server). One listener connection per API
 process passes each event on to every open WebSocket, so the web UI knows
 what to refresh. Events are short: {"type", "char", "id", "ts"}.
 """
@@ -18,9 +18,9 @@ from urllib.parse import urlsplit
 import psycopg
 from fastapi import WebSocket, WebSocketDisconnect
 
-from vtrade.ingest.server import LIVE_CHANNEL
+from evo.ingest.server import LIVE_CHANNEL
 
-log = logging.getLogger("vtrade.api.live")
+log = logging.getLogger("evo.api.live")
 
 RETRY_SECONDS = 5.0
 QUEUE_SIZE = 100

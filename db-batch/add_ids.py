@@ -23,7 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "backend" / "src"))
-from vtrade.ids import parse_grid, sector_id, station_id  # noqa: E402
+from evo.ids import parse_grid, sector_id, station_id  # noqa: E402
 
 SEED = REPO / "db-batch" / "seed"
 

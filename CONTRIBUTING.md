@@ -24,7 +24,7 @@ Thanks for your interest. This is a small hobby project, run by one person, and 
 ```sh
 ruff check . && ruff format --check .
 pytest plugins/tests -p no:asyncio
-cd backend && pytest            # needs VTRADE_TEST_DATABASE_URL, or: docker compose exec ingest pytest
+cd backend && pytest            # needs EVO_TEST_DATABASE_URL, or: docker compose exec ingest pytest
 cd web && npm run lint && npm run typecheck && npm test
 ```
 

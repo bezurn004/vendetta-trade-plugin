@@ -1,7 +1,7 @@
 """Route ranking, v1 (docs/specs/api-and-analysis.md).
 
 Pure functions over plain data, so the ranking can be tested with fixed
-numbers and no database. vtrade.analysis.queries loads the data.
+numbers and no database. evo.analysis.queries loads the data.
 
 For each item, a route buys at station A (its buy_price: what A charges)
 and sells at station B (its sell_price: what B pays). Cargo space is the
@@ -16,7 +16,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from vtrade import ids
+from evo import ids
 
 # How many of the cheapest buy stations and best-paying sell stations are
 # paired for each item. Keeps the work small however many stations exist.

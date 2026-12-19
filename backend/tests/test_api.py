@@ -13,14 +13,14 @@ import pytest
 from conftest import REPO, SEED_DIR, needs_db
 from sqlalchemy import func, select
 
-from vtrade.api.app import create_app
-from vtrade.db.schema import (
+from evo.api.app import create_app
+from evo.db.schema import (
     best_price_observations,
     inventory_items,
     inventory_snapshots,
     transactions,
 )
-from vtrade.ingest.server import IngestServer
+from evo.ingest.server import IngestServer
 
 pytestmark = needs_db
 

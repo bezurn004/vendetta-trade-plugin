@@ -1,9 +1,9 @@
-"""Answers to the in-game /vtrade query commands (protocol v2, decision 0013).
+"""Answers to the in-game query commands (/evot routes, here, best; /evo stock, ledger) (protocol v2, decision 0013).
 
 The plugin sends the words typed after the command and where the player
 is; this module parses the flags, asks the same analysis code as the API,
 and returns chat lines ready to print (docs/specs/in-game-commands.md).
-The plugin pages long answers itself (/vtrade more).
+The plugin pages long answers itself (/evo more).
 """
 
 from __future__ import annotations
@@ -14,9 +14,9 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from vtrade import ids
-from vtrade.analysis import routes
-from vtrade.data import (
+from evo import ids
+from evo.analysis import routes
+from evo.data import (
     Names,
     ledger_data,
     load_links,
@@ -24,7 +24,7 @@ from vtrade.data import (
     load_system_links,
     stockpile_data,
 )
-from vtrade.models.messages import HeldItem, Query, QueryContext
+from evo.models.messages import HeldItem, Query, QueryContext
 
 MAX_LINES = 60  # the plugin shows 10 at a time
 DEFAULT_MAX_AGE_DAYS = 7.0
@@ -33,11 +33,11 @@ LIST_LIMIT = 30
 TYPE_NAMES = {"tg": "trade goods", "or": "ores", "sc": "ship components"}
 
 USAGE = {
-    "routes": "Usage: /vtrade routes [-j N] [-l] [-bl] [-t tg,or]",
-    "here": "Usage: /vtrade here [-j N] [-l] [-t tg,or] [-a]",
-    "best": "Usage: /vtrade best <item> [-j N] [-l]",
-    "stock": "Usage: /vtrade stock [-l N] [-sn [asc|desc] | -sq [asc|desc]]",
-    "ledger": "Usage: /vtrade ledger [-d N] [-t]",
+    "routes": "Usage: /evot routes [-j N] [-l] [-bl] [-t tg,or]",
+    "here": "Usage: /evot here [-j N] [-l] [-t tg,or] [-a]",
+    "best": "Usage: /evot best <item> [-j N] [-l]",
+    "stock": "Usage: /evo stock [-l N] [-sn [asc|desc] | -sq [asc|desc]]",
+    "ledger": "Usage: /evo ledger [-d N] [-t]",
 }
 
 LATER = {
@@ -280,7 +280,7 @@ def skipped_line(skipped: dict[str, int]) -> str | None:
     return f"Left out: {', '.join(parts)}." if parts else None
 
 
-# /vtrade routes ---------------------------------------------------------------
+# /evot routes ---------------------------------------------------------------
 
 
 async def q_routes(ctx: Ctx, args: Args) -> list[str]:
@@ -388,7 +388,7 @@ async def q_routes(ctx: Ctx, args: Args) -> list[str]:
     return out
 
 
-# /vtrade here --------------------------------------------------------------------
+# /evot here --------------------------------------------------------------------
 
 
 async def q_here(ctx: Ctx, args: Args) -> list[str]:
@@ -396,7 +396,7 @@ async def q_here(ctx: Ctx, args: Args) -> list[str]:
         raise Refusal(USAGE["here"])
     station = ctx.here_station
     if not station:
-        raise Refusal("Dock first: /vtrade here shows what this station pays.")
+        raise Refusal("Dock first: /evot here shows what this station pays.")
     keep, _ = type_filter(ctx, args) if args.flags.get("types") else (lambda _i: True, "")
     held = await ship_cargo(ctx)
     gear = 0
@@ -407,10 +407,10 @@ async def q_here(ctx: Ctx, args: Args) -> list[str]:
     cargo = [h for h in held if keep(h.item_type_id)]
     gear_line = (
         f"Left out: {gear} ship and equipment item{'s' if gear != 1 else ''}"
-        " (/vtrade here -a shows them)."
+        " (/evot here -a shows them)."
     )
     if not cargo:
-        out = ["Your ship carries no cargo. /vtrade routes suggests what to buy."]
+        out = ["Your ship carries no cargo. /evot routes suggests what to buy."]
         return out + [gear_line] if gear else out
     params, scope = range_params(ctx, args)
     reach = routes.Reach(await load_links(ctx.conn), params, await load_system_links(ctx.conn))
@@ -463,7 +463,7 @@ async def q_here(ctx: Ctx, args: Args) -> list[str]:
     return out
 
 
-# /vtrade best <item> ------------------------------------------------------------
+# /evot best <item> ------------------------------------------------------------
 
 
 def match_items(names: Names, query: str) -> list[tuple[int, str]]:
@@ -489,7 +489,7 @@ async def q_best(ctx: Ctx, args: Args) -> list[str]:
     if len(matches) > 1:
         shown = " ".join(f"[{n}] {name}" for n, (_, name) in enumerate(matches[:8], start=1))
         more = f" (+{len(matches) - 8} more)" if len(matches) > 8 else ""
-        return [f"Did you mean: {shown}{more}? /vtrade best <full name>"]
+        return [f"Did you mean: {shown}{more}? /evot best <full name>"]
     tid, name = matches[0]
     params, scope = range_params(ctx, args)
     reach = routes.Reach(await load_links(ctx.conn), params, await load_system_links(ctx.conn))
@@ -545,7 +545,7 @@ async def q_best(ctx: Ctx, args: Args) -> list[str]:
     return out
 
 
-# /vtrade stock -----------------------------------------------------------------
+# /evo stock -----------------------------------------------------------------
 
 
 async def q_stock(ctx: Ctx, args: Args) -> list[str]:
@@ -558,7 +558,7 @@ async def q_stock(ctx: Ctx, args: Args) -> list[str]:
         raise Refusal(USAGE["stock"])
     data = await stockpile_data(ctx.conn, ctx.char, ctx.max_age_days)
     if not data["taken_at"]:
-        return ["No inventory recorded yet. /vtrade sync sends it."]
+        return ["No inventory recorded yet. /evo sync sends it."]
     items = data["items"]
     if not items:
         return ["You own nothing, as of the last inventory."]
@@ -577,7 +577,7 @@ async def q_stock(ctx: Ctx, args: Args) -> list[str]:
     head = f"Your stock ({count})"
     if stale:
         head += f", as of {age(taken, ctx.now).strip(' ()').replace(' old', '')} ago"
-        head += "; /vtrade sync to update"
+        head += "; /evo sync to update"
     out = [head + ":"]
     for i in items:
         loc = i["location"]
@@ -592,7 +592,7 @@ async def q_stock(ctx: Ctx, args: Args) -> list[str]:
     return out
 
 
-# /vtrade ledger ----------------------------------------------------------------
+# /evo ledger ----------------------------------------------------------------
 
 
 async def q_ledger(ctx: Ctx, args: Args) -> list[str]:
@@ -648,7 +648,7 @@ async def answer(conn: AsyncConnection, msg: Query, now: datetime | None = None)
     """Chat lines answering one query. Never raises for bad input."""
     name = msg.payload.name.lower()
     if name not in COMMANDS:
-        return [f"Unknown query: {name}. Try /vtrade help."]
+        return [f"Unknown query: {name}. Try /evo help."]
     try:
         args = parse_args(name, msg.payload.args)
         names = await Names(conn).load()

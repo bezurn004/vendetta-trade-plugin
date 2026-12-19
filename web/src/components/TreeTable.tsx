@@ -11,7 +11,7 @@ import {
 } from "@tanstack/react-table";
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 
-const STORE = "vtrade.tree.";
+const STORE = "evo.tree.";
 
 /** What is open in a tree, by row id, kept in local storage per page. */
 export function useStoredExpanded(storageKey: string) {

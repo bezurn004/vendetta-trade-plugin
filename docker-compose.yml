@@ -1,19 +1,19 @@
-# VendettaTrade back end. Start with:  docker compose up -d
+# EVO back end. Start with:  docker compose up -d
 # Ports are published on 127.0.0.1 only, so nothing is reachable from the
 # network. Settings come from .env (copy .env.example); the defaults work.
 
-name: vendetta-trade
+name: evo
 
 services:
   db:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-vtrade}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vtrade}
-      POSTGRES_DB: ${POSTGRES_DB:-vtrade}
+      POSTGRES_USER: ${POSTGRES_USER:-evo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evo}
+      POSTGRES_DB: ${POSTGRES_DB:-evo}
     volumes:
-      - vtrade-db:/var/lib/postgresql/data
+      - evo-db:/var/lib/postgresql/data
       - ./db-batch/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -34,10 +34,10 @@ services:
         condition: service_healthy
     environment:
       POSTGRES_HOST: db
-      POSTGRES_USER: ${POSTGRES_USER:-vtrade}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vtrade}
-      POSTGRES_DB: ${POSTGRES_DB:-vtrade}
-      VTRADE_TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vtrade}:${POSTGRES_PASSWORD:-vtrade}@db:5432/vtrade_test
+      POSTGRES_USER: ${POSTGRES_USER:-evo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evo}
+      POSTGRES_DB: ${POSTGRES_DB:-evo}
+      EVO_TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-evo}:${POSTGRES_PASSWORD:-evo}@db:5432/evo_test
     volumes:
       # Seed list edits apply on the next restart, without a rebuild.
       - ./db-batch/seed:/app/db-batch/seed:ro
@@ -51,7 +51,7 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     restart: unless-stopped
-    command: ["vtrade-api"]
+    command: ["evo-api"]
     depends_on:
       db:
         condition: service_healthy
@@ -59,11 +59,11 @@ services:
         condition: service_started
     environment:
       POSTGRES_HOST: db
-      POSTGRES_USER: ${POSTGRES_USER:-vtrade}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vtrade}
-      POSTGRES_DB: ${POSTGRES_DB:-vtrade}
+      POSTGRES_USER: ${POSTGRES_USER:-evo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evo}
+      POSTGRES_DB: ${POSTGRES_DB:-evo}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
 
 volumes:
-  vtrade-db:
+  evo-db:

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { copyOldStorage } from "./lib/storage";
 import "./styles.css";
 
 const client = new QueryClient({
@@ -15,6 +16,9 @@ const client = new QueryClient({
     },
   },
 });
+
+// Before the first render, so the trees open as they were under the old name.
+copyOldStorage();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

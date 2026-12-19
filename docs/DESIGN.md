@@ -1,4 +1,4 @@
-# VendettaTrade — Design Overview
+# Erum's Virtual Organizer (EVO) — Design Overview
 
 **Status:** v0.3 (December 2026): roadmap split into epics
 **Owner:** Blair (`bezurn004`)
@@ -10,7 +10,7 @@ Start here. This page gives the goals, the architecture and the list of epics. D
 
 | Document | What it holds |
 |---|---|
-| [`docs/user-guide.md`](user-guide.md) | For players: running and troubleshooting the back end, and the `/vtrade` commands |
+| [`docs/user-guide.md`](user-guide.md) | For players: running and troubleshooting the back end, and the `/evo` commands |
 | `docs/DESIGN.md` (this page) | Goals, architecture, repository layout, epic index |
 | [`docs/epics/`](epics/) | One folder per epic: goal, rules, and one document per phase with its checklist and test steps |
 | [`docs/decisions/`](decisions/) | One short record per decision: what, why, alternatives |
@@ -29,7 +29,7 @@ When something changes: update the spec it affects, add a decision record if a c
 
 Vendetta Online (VO) rewards trading: stations sell some goods cheaply and pay well for others. Finding the good trades means knowing prices at many stations, which today means flying around and writing prices down by hand.
 
-VendettaTrade will:
+EVO will:
 
 1. **Capture** market and cargo data automatically while you play, using a Lua plugin in the game client.
 2. **Store** every observation locally in a real database, with full history.
@@ -67,7 +67,7 @@ Ideas for later epics: missions, faction standings, capital ship building. See [
 ```mermaid
 flowchart LR
     subgraph PC["Windows PC"]
-        VO["Vendetta Online client<br/>VendettaTrade Lua plugin"]
+        VO["Vendetta Online client<br/>EVO Lua plugin"]
         subgraph DC["Docker Desktop (WSL 2) · docker compose"]
             ING["ingest<br/>Python asyncio TCP listener"]
             DB[("PostgreSQL<br/>raw events + tables + views")]
@@ -112,13 +112,13 @@ Why this design: [decision 0002](decisions/0002-local-tcp-architecture.md). Mess
 ## 3. Repository layout
 
 ```
-vendetta-trade-plugin/
+erums-virtual-organizer/
 ├── README.md
 ├── CLAUDE.md                  # guidance for Claude Code sessions
 ├── LICENSE                    # GPLv3
 ├── docs/
 │   ├── DESIGN.md              # this overview
-│   ├── user-guide.md          # running, troubleshooting, /vtrade commands
+│   ├── user-guide.md          # running, troubleshooting, /evo commands
 │   ├── background.md          # lessons from the spreadsheet prototype
 │   ├── protocol.md            # wire protocol
 │   ├── api-findings.md        # Phase 0 results: what each VO API call really returns
@@ -126,19 +126,20 @@ vendetta-trade-plugin/
 │   ├── decisions/             # decision records
 │   └── specs/                 # one spec per component
 ├── plugins/
-│   └── VendettaTrade/
+│   └── EVO/
 │       ├── main.lua           # existing skeleton; entry point
 │       ├── json.lua           # minimal JSON encoder
 │       ├── outbox.lua         # unsent messages, saved to a cache file
-│       ├── net.lua            # back-end client: buffering, acks, reconnect; /vtrade ping
+│       ├── net.lua            # back-end client: buffering, acks, reconnect; /evod ping
 │       ├── capture.lua        # event handlers → messages
-│       └── probe.lua          # debug probes: dump, events
+│       ├── probe.lua          # debug probes: dump, events
+│       └── query.lua          # in-game query commands (/evot routes, /evo stock, ...)
 ├── plugins/tests/             # pytest + lupa: runs the plugin in Lua 5.1 with stand-ins for the game API
 ├── backend/
 │   ├── pyproject.toml
 │   ├── Dockerfile
 │   ├── alembic.ini
-│   ├── src/vtrade/
+│   ├── src/evo/
 │   │   ├── ingest/            # asyncio TCP server
 │   │   ├── api/               # FastAPI app (read-only)
 │   │   ├── models/            # Pydantic message models
@@ -154,7 +155,7 @@ vendetta-trade-plugin/
 ├── samples/                   # recorded NDJSON for fake_client.py and tests
 ├── web/                       # front end (Phase 3)
 ├── tools/
-│   ├── listen.py              # Phase 0 listener for /vtrade ping; replies with acks
+│   ├── listen.py              # Phase 0 listener for /evod ping; replies with acks
 │   └── fake_client.py         # replays sample NDJSON into ingest, for testing without the game
 ├── docker-compose.yml
 ├── .env.example               # copy to .env to change the database password or port
@@ -162,7 +163,7 @@ vendetta-trade-plugin/
 └── .github/workflows/ci.yml
 ```
 
-The repo name says "plugin", but this monorepo holds the whole system. Renaming it (e.g. `vendetta-trade`) is optional; GitHub redirects old URLs.
+This monorepo holds the whole system. It was called `vendetta-trade-plugin` until the rename to EVO ([decision 0017](decisions/0017-rebrand-to-evo.md)); GitHub redirects the old URLs.
 
 **Plugin file split:** if VO only loads `main.lua`, use `dofile` or `loadfile` with the plugin's own path to load the other files (to verify in game). If that is awkward, keep a single file until it grows.
 
@@ -186,7 +187,7 @@ The roadmap lives in the epics, one document per phase: see [epics/README.md](ep
 - **Containers:** Docker Desktop with the WSL 2 back end, run with `docker compose up`.
 - **Networking:** containers publish ports on `127.0.0.1` only. The game client on Windows connects to `127.0.0.1:47700`, which Docker Desktop forwards to the `ingest` container. The browser uses the API and web ports the same way.
 - **Python:** 3.12+. Dependencies are managed in `backend/pyproject.toml`; `uv` or `pip` both work. Tooling: `ruff` (lint and format), `pytest`, optionally `mypy`.
-- **Plugin development:** copy or symlink `plugins/VendettaTrade` into the game's `plugins` folder (see README), then reload with `/lua ReloadInterface()`.
+- **Plugin development:** copy or symlink `plugins/EVO` into the game's `plugins` folder (see README), then reload with `/lua ReloadInterface()`.
 - **Secrets:** none needed for local use. The database password goes in a git-ignored `.env` file.
 
 ---

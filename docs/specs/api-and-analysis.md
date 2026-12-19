@@ -1,7 +1,7 @@
 # Spec: API and analysis
 
 - **Epic:** trade data capture ([decision 0007](../decisions/0007-trading-first.md))
-- **Components:** `backend/src/vtrade/api`, `backend/src/vtrade/analysis`
+- **Components:** `backend/src/evo/api`, `backend/src/evo/analysis`
 - **Roadmap:** Phase 2, with deeper analysis in Phase 4
 - **Status:** Phase 2 built (back end 0.4.1); tested in game 2026-12-15 ([phase-2-testing.md](../epics/core/phase-2-testing.md)). Phase 3 round 1 (0.5.0) adds `/items`, `/state`, `WS /live`, system hops on `/routes`, typed responses and serving the web UI at `/`.
 
@@ -11,7 +11,7 @@ Turn stored observations into answers: where to buy, where to sell, what is stor
 
 ## Service
 
-**FastAPI** in its own container, `api`, from the same image as `ingest` (`vtrade-api`, uvicorn). It is published on `127.0.0.1:8000` only (`API_PORT` in `.env` changes the host port). Interactive docs are at `http://127.0.0.1:8000/docs`.
+**FastAPI** in its own container, `api`, from the same image as `ingest` (`evo-api`, uvicorn). It is published on `127.0.0.1:8000` only (`API_PORT` in `.env` changes the host port). Interactive docs are at `http://127.0.0.1:8000/docs`.
 
 The API only reads. `ingest` owns the schema: it runs the Alembic migrations when it starts, and `api` starts after it. For a few seconds after a first start, before the migrations finish, `/health` may report the database as not ready.
 
@@ -42,7 +42,7 @@ The `latest_prices` view (migration `0002`) holds, per station and item, the new
 
 ## Route ranking (v1)
 
-`vtrade/analysis/routes.py`, pure functions tested with fixed data in `tests/test_routes.py`.
+`evo/analysis/routes.py`, pure functions tested with fixed data in `tests/test_routes.py`.
 
 - Inputs: the fresh latest buy and sell prices, commodity volumes, stations with their space, and the recorded jumps.
 - For each item, pair the 5 cheapest stations selling it with the 5 best-paying stations buying it. Keep pairs where the sell price beats the buy price at a different station.
@@ -60,7 +60,7 @@ Profit per minute needs travel times, which are not recorded; it comes with jump
 
 ## Producer map
 
-`vtrade/analysis/markets.py`. From the fresh latest prices, each station and item gets one class:
+`evo/analysis/markets.py`. From the fresh latest prices, each station and item gets one class:
 
 - **produces (cheap):** the station sells it at or below 90% of the median price stations sell it for, or is the only station seen selling it
 - **sells:** it sells the item at an ordinary price

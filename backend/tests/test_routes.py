@@ -7,8 +7,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from vtrade.analysis import markets
-from vtrade.analysis.routes import (
+from evo.analysis import markets
+from evo.analysis.routes import (
     Item,
     Quote,
     Reach,

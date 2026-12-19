@@ -67,7 +67,7 @@ test("the dock panel follows a new docking without a reload", async ({ page }) =
     },
   };
   const reply = await new Promise<string>((resolve, reject) => {
-    const sock = net.createConnection(Number(process.env.VTRADE_INGEST_PORT ?? 47700), "127.0.0.1");
+    const sock = net.createConnection(Number(process.env.EVO_INGEST_PORT ?? 47700), "127.0.0.1");
     sock.on("error", reject);
     sock.on("data", (d) => {
       resolve(String(d));

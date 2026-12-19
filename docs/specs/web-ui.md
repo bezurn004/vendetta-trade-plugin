@@ -5,14 +5,14 @@
 
 ## Goal
 
-Run a play session with the browser open beside the game, and see at a glance where to go next. The same answers are available in game through `/vtrade` commands.
+Run a play session with the browser open beside the game, and see at a glance where to go next. The same answers are available in game through `/evo` commands.
 
 ## Technology
 
 - **App:** React + TypeScript single-page app in `web/`, built with Vite.
 - **Data:** TanStack Query for API calls, caching and refresh. TypeScript types generated from the API's OpenAPI schema (`openapi-typescript`), checked in CI.
 - **Charts:** ECharts (only the line and scatter charts are bundled). Tables: TanStack Table v8 (sorting, row expanding; v9 was brand new when this was built and has a new API). TypeScript stays on 5.x because `openapi-typescript` and `typescript-eslint` need it. Dependabot is told to skip major versions of both (`.github/dependabot.yml`); move them by hand.
-- **Serving:** a Node stage in the Docker build compiles the app; the `api` container serves it at `http://127.0.0.1:8000/` (`index.html` at `/`, the bundle under `/assets`, from `VTRADE_WEB_DIR`). No Node install is needed on the Windows PC. During development, `npm run dev` in `web/` proxies API calls to port 8000.
+- **Serving:** a Node stage in the Docker build compiles the app; the `api` container serves it at `http://127.0.0.1:8000/` (`index.html` at `/`, the bundle under `/assets`, from `EVO_WEB_DIR`). No Node install is needed on the Windows PC. During development, `npm run dev` in `web/` proxies API calls to port 8000.
 - **Page addresses:** the app's pages are hash URLs, such as `/#/routes?cargo_cu=60&sort=unit`. The API already uses `/routes`, `/ledger` and `/stockpile` for JSON, so hash URLs keep the two apart without moving the API. Filters are written into the address with `replaceState`, so Back moves between pages, not between filter changes.
 - **Tests:** Vitest and Testing Library for components; a Playwright smoke test (`web/e2e/`) against the API with the sample data, which also checks that a docking sent to ingest updates the dock panel without a reload. CI has a `web` job (lint, type check, unit tests, build, and a check that `src/api/schema.d.ts` matches the API's OpenAPI schema) and an `e2e` job.
 - **Reads, and later plans:** in the core epic the UI only reads from the API and never writes to the database. In the [assisted-trading epic](../epics/assisted-trading/README.md) (Phase A3) it can send a chosen route or loop to the game as a plan: the API stores the plan and the plugin plots and trades it under the rules of [decision 0015](../decisions/0015-assisted-trading.md). The browser never acts in the game directly.
@@ -43,7 +43,7 @@ One set of filters (range, item types, valid space, excluded systems) shared wit
 
 ## API additions
 
-- `WS /live`: sends a short event (`{"type", "char", "id", "ts"}`) when ingest stores a docking, station snapshot, transaction, inventory snapshot, best price or sector change, so the UI knows what to refresh. Ingest sends `NOTIFY vtrade_live` in the same transaction as the data; one `LISTEN` connection per API process passes it on to every browser. On connecting, the browser gets `{"type": "hello"}`, then `{"type": "listening"}` once the API is listening (the page shows `live`). The page refreshes every query on each event; without the socket it falls back to a refresh every minute.
+- `WS /live`: sends a short event (`{"type", "char", "id", "ts"}`) when ingest stores a docking, station snapshot, transaction, inventory snapshot, best price or sector change, so the UI knows what to refresh. Ingest sends `NOTIFY evo_live` in the same transaction as the data; one `LISTEN` connection per API process passes it on to every browser. On connecting, the browser gets `{"type": "hello"}`, then `{"type": "listening"}` once the API is listening (the page shows `live`). The page refreshes every query on each event; without the socket it falls back to a refresh every minute.
 - `/state`: the current character, station, ship cargo and credits, for the live dock panel. "Docked" means the newest `docked` message is newer than the newest `sector_changed`; there is no undock message, so after undocking without a jump the panel still shows the station.
 - `/items`: commodities with a known item type, and how many stations have a fresh price for each (the item picker).
 - `/stations` gains `system_name`; `/routes` gains `max_systems`, `near_sector` and a `systems` count per route.
@@ -52,7 +52,7 @@ One set of filters (range, item types, valid space, excluded systems) shared wit
 
 ## In-game commands
 
-Accepted in [decision 0013](../decisions/0013-in-game-query-commands.md), detailed in [in-game-commands.md](in-game-commands.md): the plugin sends a `query` over its existing connection (protocol v2) and ingest replies with chat lines ready to print. First commands: `/vtrade routes`, `/vtrade here`, `/vtrade best <item>`, `/vtrade stock`, `/vtrade ledger`. Some are informational, others have automation for navigation and commodities trading.
+Accepted in [decision 0013](../decisions/0013-in-game-query-commands.md), detailed in [in-game-commands.md](in-game-commands.md): the plugin sends a `query` over its existing connection (protocol v2) and ingest replies with chat lines ready to print. First commands: `/evot routes`, `/evot here`, `/evot best <item>`, `/evo stock`, `/evo ledger`. Some are informational, others have automation for navigation and commodities trading.
 
 ## Build order
 

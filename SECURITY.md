@@ -1,6 +1,6 @@
 # Security
 
-VendettaTrade runs on your own PC. The plugin talks only to `127.0.0.1`, and the Docker containers publish their ports on `127.0.0.1` only, so nothing is reachable from other machines. Please keep it that way in any change.
+EVO runs on your own PC. The plugin talks only to `127.0.0.1`, and the Docker containers publish their ports on `127.0.0.1` only, so nothing is reachable from other machines. Please keep it that way in any change.
 
 ## Reporting a problem
 

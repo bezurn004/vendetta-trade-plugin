@@ -1,5 +1,5 @@
 --[[
-  VendettaTrade - the outbox: captured messages waiting for the back end.
+  EVO - the outbox: captured messages waiting for the back end.
 
   Each entry is { id = "<message id>", line = "<encoded JSON>" }. An entry
   stays until the back end acknowledges its id (net.lua).
@@ -15,11 +15,13 @@
   every change.
 ]]
 
-local VT = VendettaTrade
+local EVO = EVO
 
 local outbox = {}
 
-local CACHE_ID = 4770 -- also used by /vtrade cachetest in Phase 0
+local CACHE_ID = 4770 -- also used by the Phase 0 cachetest command
+-- The header keeps the old name: the cache format is unchanged by the
+-- rename to EVO (decision 0017), so unsent updates from 0.5 still load.
 local HEADER = "VendettaTrade outbox 1"
 local MAX_ENTRIES = 5000
 local MAX_BYTES = 4 * 1024 * 1024
@@ -37,7 +39,7 @@ local warned_drop = false
 local loaded_for = nil
 
 local function say(text)
-	print("[VendettaTrade] " .. tostring(text))
+	print("[EVO] " .. tostring(text))
 end
 
 -- The message id is the first "id" key in the line. The encoder sorts keys,
@@ -63,7 +65,7 @@ local function trim()
 		if not warned_drop then
 			warned_drop = true
 			say("The back end has been unreachable for a while, so the oldest " .. n ..
-				" unsent updates were dropped to save space. /" .. VT.command .. " status shows the total.")
+				" unsent updates were dropped to save space. /" .. EVO.command .. " status shows the total.")
 		end
 	end
 end
@@ -89,7 +91,7 @@ function outbox.Add(line)
 	bytes = bytes + #line + 1
 	trim()
 	schedule_save()
-	if VT.net and VT.net.client then pcall(VT.net.client.Notify) end
+	if EVO.net and EVO.net.client then pcall(EVO.net.client.Notify) end
 	return id
 end
 
@@ -142,7 +144,7 @@ function outbox.Load(char)
 	text = text:gsub("\r\n", "\n")
 	local first = text:match("^([^\n]*)")
 	if first ~= HEADER then
-		-- Something else is in the file, e.g. /vtrade cachetest data.
+		-- Something else is in the file, e.g. /evod cachetest data.
 		return 0
 	end
 	local have = {}
@@ -163,9 +165,9 @@ function outbox.Load(char)
 	trim()
 	if n > 0 then
 		dirty = true
-		if VT.net and VT.net.client then pcall(VT.net.client.Notify) end
+		if EVO.net and EVO.net.client then pcall(EVO.net.client.Notify) end
 	end
 	return n
 end
 
-VT.outbox = outbox
+EVO.outbox = outbox

@@ -5,3 +5,6 @@ __pycache__/
 .env
 *.egg-info/
 build/
+# Database backups and the one-off EVO upgrade file (docs/user-guide.md)
+*.dump
+*-backup.sql

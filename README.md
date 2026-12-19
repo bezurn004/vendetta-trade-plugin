@@ -4,9 +4,9 @@
 
 **EVO** is a [Vendetta Online](https://www.vendetta-online.com/) plugin that records market and cargo data while you play, so you can find good trades. See [docs/DESIGN.md](docs/DESIGN.md) for the plan and [docs/epics/](docs/epics/README.md) for the roadmap.
 
-**Status:** v0.5.1; core Phase 3 (web UI and in-game commands) is complete and Phase 4 (deeper analysis) is in progress. When you dock, the plugin records the station's prices and your inventory and sends them to a small database on your own PC. It also records your trades, your jumps between sectors, and the best prices the game shows for your cargo. A web page at http://127.0.0.1:8000/ shows where you are, the best trades, prices and their history, what you own and what you made, and updates by itself as you play. The same answers are available in game through the `/evo` commands (see [In-game usage](#in-game-usage)).
+**Status:** v0.6.0; core Phase 3 (web UI and in-game commands) is complete and Phase 4 (deeper analysis) is in progress. When you dock, the plugin records the station's prices and your inventory and sends them to a small database on your own PC. It also records your trades, your jumps between sectors, and the best prices the game shows for your cargo. A web page at http://127.0.0.1:8000/ shows where you are, the best trades, prices and their history, what you own and what you made, and updates by itself as you play. The same answers are available in game through the `/evo` commands (see [In-game usage](#in-game-usage)).
 
-> **Renaming in progress:** the project was called VendettaTrade. Until the rename ([#46](https://github.com/bezurn004/erums-virtual-organizer/issues/46)) is released, the plugin folder is still `plugins/VendettaTrade`, the commands are still `/vtrade ...` and the settings section is `[VendettaTrade]`. This README already describes the new names.
+> **Upgrading from VendettaTrade?** Version 0.6.0 renamed the project (plugin folder `plugins/EVO`, commands `/evo`, `/evot` and `/evod`, a new database volume). Follow [Upgrade from VendettaTrade to EVO](docs/user-guide.md#7-upgrade-from-vendettatrade-to-evo) once, so your recorded data comes with you. `/vtrade` still works for one release and tells you each command's new name.
 
 Day-to-day running, checks and troubleshooting are in the [user guide](docs/user-guide.md).
 
@@ -113,7 +113,7 @@ None yet; reserved for a future missions epic.
 
 ### Settings
 
-Settings are saved in the game's `config.ini` under the `[EVO]` section, so they stay between sessions and are shared by every character on that computer.
+Settings are saved in the game's `config.ini` under the `[EVO]` section, so they stay between sessions and are shared by every character on that computer. Settings saved under the old `[VendettaTrade]` section are copied the first time EVO starts.
 
 | Key | Default | Meaning |
 | --- | --- | --- |

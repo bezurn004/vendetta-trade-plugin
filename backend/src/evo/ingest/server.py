@@ -21,17 +21,17 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from vtrade import __version__, config
-from vtrade.ingest import queries
-from vtrade.ingest.store import store_message
-from vtrade.models.messages import MessageError, Query, parse_message
+from evo import __version__, config
+from evo.ingest import queries
+from evo.ingest.store import store_message
+from evo.models.messages import MessageError, Query, parse_message
 
-log = logging.getLogger("vtrade.ingest")
+log = logging.getLogger("evo.ingest")
 
 MAX_LINE = 4 * 1024 * 1024  # a station snapshot is a few kB
 
 # PostgreSQL NOTIFY channel for the web UI's live updates (docs/specs/web-ui.md).
-LIVE_CHANNEL = "vtrade_live"
+LIVE_CHANNEL = "evo_live"
 LIVE_TYPES = {
     "docked",
     "station_snapshot",
@@ -90,7 +90,7 @@ class IngestServer:
                     lines = await queries.answer(conn, msg)
             except Exception:
                 log.exception("query failed", extra={"fields": {"id": msg.id}})
-                lines = ["VendettaTrade: the back end could not answer; see its log."]
+                lines = ["EVO: the back end could not answer; see its log."]
             self.counts["query"] += 1
             log.info("query", extra={"fields": {"id": msg.id, "name": msg.payload.name}})
             return {"reply": msg.id, "lines": lines}

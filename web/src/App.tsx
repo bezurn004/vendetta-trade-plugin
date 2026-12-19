@@ -35,8 +35,8 @@ export function App() {
   return (
     <>
       <header>
-        <a className="brand" href="#/">
-          VendettaTrade
+        <a className="brand" href="#/" title="Erum's Virtual Organizer">
+          EVO
         </a>
         <nav>
           {PAGES.map(([p, label]) => (

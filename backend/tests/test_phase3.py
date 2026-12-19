@@ -13,10 +13,10 @@ from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 from test_api import OLD, api, get, loaded  # noqa: F401 - fixtures
 
-from vtrade import config
-from vtrade.api.app import create_app
-from vtrade.api.live import LiveHub, conninfo, local_origin
-from vtrade.ingest.server import LIVE_CHANNEL, IngestServer
+from evo import config
+from evo.api.app import create_app
+from evo.api.live import LiveHub, conninfo, local_origin
+from evo.ingest.server import LIVE_CHANNEL, IngestServer
 
 pytestmark = needs_db
 

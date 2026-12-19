@@ -1,4 +1,4 @@
-// Typed calls to the VendettaTrade API. The types come from the API's
+// Typed calls to the EVO API. The types come from the API's
 // OpenAPI schema (npm run gen:api writes schema.d.ts; CI checks it is current).
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { components } from "./schema";

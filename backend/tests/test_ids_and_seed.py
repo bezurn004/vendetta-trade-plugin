@@ -5,7 +5,7 @@ import csv
 import pytest
 from conftest import SEED_DIR
 
-from vtrade import ids
+from evo import ids
 
 # Seen in game in Phase 0 (docs/api-findings.md).
 KNOWN_STATIONS = {

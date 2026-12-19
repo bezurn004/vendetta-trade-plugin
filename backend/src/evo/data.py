@@ -1,7 +1,7 @@
 """Loading data for answers: shared by the API and the in-game queries.
 
 Both read the same tables through these functions, so the browser, /docs
-and the /vtrade commands give the same numbers (docs/specs/web-ui.md).
+and the /evo commands give the same numbers (docs/specs/web-ui.md).
 """
 
 from __future__ import annotations
@@ -11,9 +11,9 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import and_, desc, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from vtrade import ids
-from vtrade.analysis import markets, routes
-from vtrade.db.schema import (
+from evo import ids
+from evo.analysis import markets, routes
+from evo.db.schema import (
     characters,
     commodities,
     inventory_items,

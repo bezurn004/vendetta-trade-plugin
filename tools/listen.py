@@ -1,4 +1,4 @@
-"""Phase 0 test listener for /vtrade ping.
+"""Phase 0 test listener for /evod ping.
 
 Listens on a TCP port, prints every line it receives, and answers each
 line with {"ack": "<id>"} the way the real ingest service will.
@@ -65,7 +65,7 @@ def serve(host: str, port: int, ready: threading.Event | None = None) -> None:
         srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         srv.bind((host, port))
         srv.listen()
-        print(f"Listening on {host}:{port}. Type /vtrade ping in the game.", flush=True)
+        print(f"Listening on {host}:{port}. Type /evod ping in the game.", flush=True)
         if ready:
             ready.set()
         # On Windows a blocking accept() ignores Ctrl+C until a connection

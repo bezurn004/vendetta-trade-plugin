@@ -1,6 +1,6 @@
 """The API service (Phase 2): read-only endpoints over the database.
 
-Run with `vtrade-api` (uvicorn on API_HOST:API_PORT, 0.0.0.0:8000 in the
+Run with `evo-api` (uvicorn on API_HOST:API_PORT, 0.0.0.0:8000 in the
 container, published as 127.0.0.1:8000). Interactive docs are at /docs.
 The ingest service owns the schema: it runs the migrations, and this
 service only reads.
@@ -20,11 +20,11 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import desc, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
-from vtrade import __version__, config
-from vtrade.analysis import markets, routes
-from vtrade.api import models
-from vtrade.api.live import LiveHub
-from vtrade.data import (
+from evo import __version__, config
+from evo.analysis import markets, routes
+from evo.api import models
+from evo.api.live import LiveHub
+from evo.data import (
     Names,
     UnknownItem,
     default_char,
@@ -36,7 +36,7 @@ from vtrade.data import (
     load_system_links,
     stockpile_data,
 )
-from vtrade.db.schema import (
+from evo.db.schema import (
     best_price_observations,
     desired_items,
     inventory_items,
@@ -65,7 +65,7 @@ def create_app(engine: AsyncEngine | None = None) -> FastAPI:
             await app.state.engine.dispose()
 
     app = FastAPI(
-        title="VendettaTrade API",
+        title="EVO API",
         version=__version__,
         description="Prices, trade routes, stockpile and ledger from your Vendetta Online "
         "play. buy_price is what a station charges you; sell_price is what it pays you.",
@@ -98,7 +98,7 @@ def _add_web(app: FastAPI) -> None:
         if index.is_file():
             return FileResponse(index, headers={"Cache-Control": "no-cache"})
         return HTMLResponse(
-            "<p>VendettaTrade API. The web UI is not built into this image; "
+            "<p>EVO API. The web UI is not built into this image; "
             'see <a href="/docs">/docs</a> for the API.</p>'
         )
 
@@ -649,7 +649,7 @@ def main() -> None:
     import uvicorn
 
     uvicorn.run(
-        "vtrade.api.app:app",
+        "evo.api.app:app",
         host=os.environ.get("API_HOST", "0.0.0.0"),
         port=int(os.environ.get("API_PORT", "8000")),
         log_level="info",

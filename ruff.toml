@@ -14,4 +14,4 @@ ignore = ["E501"]
 "db-batch/*" = ["E402"]
 
 [lint.isort]
-known-first-party = ["vtrade"]
+known-first-party = ["evo"]

@@ -14,10 +14,10 @@ import pytest
 from conftest import SEED_DIR, needs_db
 from test_api import loaded  # noqa: F401 - fixture
 
-from vtrade.ingest import queries
-from vtrade.ingest.queries import Refusal, parse_args
-from vtrade.ingest.server import IngestServer
-from vtrade.models.messages import parse_message
+from evo.ingest import queries
+from evo.ingest.queries import Refusal, parse_args
+from evo.ingest.server import IngestServer
+from evo.models.messages import parse_message
 
 pytestmark = needs_db
 
@@ -86,7 +86,7 @@ def test_flags():
     }
     assert parse_args("best", ["premium", "carbonic", "-l"]).words == ["premium", "carbonic"]
     for bad in (["-x"], ["-j"], ["-j", "two"], ["-t", "xx"], ["-j", "-1"]):
-        with pytest.raises(Refusal, match="Usage: /vtrade routes"):
+        with pytest.raises(Refusal, match="Usage: /evot routes"):
             parse_args("routes", bad)
     with pytest.raises(Refusal, match="Phase 4"):
         parse_args("routes", ["-s"])
@@ -149,13 +149,13 @@ async def test_here(loaded):  # noqa: F811
     ]
     in_space = {**DOCKED_ELLIAS, "docked": False}
     assert await ask(loaded, "here", context=in_space) == [
-        "Dock first: /vtrade here shows what this station pays."
+        "Dock first: /evot here shows what this station pays."
     ]
     ship = {"item_type_id": 4000000001, "name": "Centaur", "quantity": 1, "location": 0}
     with_ship = {**DOCKED_ELLIAS, "held": [*DOCKED_ELLIAS["held"], ship]}
     lines = await ask(loaded, "here", context=with_ship)
     assert len(lines) == 4 and "Centaur" not in " ".join(lines[:3])
-    assert lines[3] == "Left out: 1 ship and equipment item (/vtrade here -a shows them)."
+    assert lines[3] == "Left out: 1 ship and equipment item (/evot here -a shows them)."
     lines = await ask(loaded, "here", "-a", context=with_ship)
     assert (
         lines[3]
@@ -164,7 +164,7 @@ async def test_here(loaded):  # noqa: F811
     assert len(lines) == 4
     empty = {**DOCKED_ELLIAS, "held": [DOCKED_ELLIAS["held"][2]]}
     assert await ask(loaded, "here", context=empty) == [
-        "Your ship carries no cargo. /vtrade routes suggests what to buy."
+        "Your ship carries no cargo. /evot routes suggests what to buy."
     ]
 
 
@@ -186,7 +186,7 @@ async def test_best(loaded):  # noqa: F811
 
 async def test_stock(loaded):  # noqa: F811
     lines = await ask(loaded, "stock")
-    assert lines[0].startswith("Your stock (4 items), as of 2 h ago; /vtrade sync to update")
+    assert lines[0].startswith("Your stock (4 items), as of 2 h ago; /evo sync to update")
     assert lines[1].startswith("NanoFeed x10 in your ship, worth 1,310")
     lines = await ask(loaded, "stock", "-sn", "-l", "2")
     assert lines[0].startswith("Your stock (2 of 4)")
@@ -219,7 +219,7 @@ async def test_query_over_the_connection(loaded):  # noqa: F811
     reply = await server.handle_line(json.dumps(query("ledger", v=1)).encode())
     assert reply == {"nack": "q-ledger", "error": "query needs protocol v2"}
     reply = await server.handle_line(json.dumps(query("fly")).encode())
-    assert reply["lines"] == ["Unknown query: fly. Try /vtrade help."]
+    assert reply["lines"] == ["Unknown query: fly. Try /evo help."]
 
 
 # The Routes page with the same filters lists the same routes (issue #17) ---------
@@ -228,7 +228,7 @@ async def test_query_over_the_connection(loaded):  # noqa: F811
 async def page_routes(engine, **params):
     import httpx
 
-    from vtrade.api.app import create_app
+    from evo.api.app import create_app
 
     transport = httpx.ASGITransport(app=create_app(engine))
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:

@@ -8,7 +8,7 @@
 
 ## Goal
 
-Set once how far to look, which goods count, and which space is safe, and have every web page and every `/vtrade` command use the same answer. Show long lists as trees that start collapsed, so a page stays readable with 60+ stations and 170 goods in a 600 px window beside the game.
+Set once how far to look, which goods count, and which space is safe, and have every web page and every `/evo` command use the same answer. Show long lists as trees that start collapsed, so a page stays readable with 60+ stations and 170 goods in a 600 px window beside the game.
 
 This came out of the [Phase 3 tests](../epics/core/phase-3-testing.md) (Tests 4, 5, 7, 9 and 10).
 
@@ -44,12 +44,12 @@ The back end keeps one set of filters per character in a new `preferences` table
 ### Changing them
 
 - **Web UI:** a filter bar under the page tabs on every page shows the active filters in one line (`Within 3 systems · trade goods, ores · Itani, UIT · 7 days`). Clicking it opens a panel with every filter, saved with a Save button. A page's own boxes (cargo size, sort order, a one-off Max systems) change only that page and are kept in its address, as now; a "Reset to my filters" link clears them.
-- **In game, by command:** `/vtrade filters` prints the stored filters. `/vtrade set <filter> <value>` changes one, for example `/vtrade set max_systems 3`, `/vtrade set spaces Itani,UIT`, `/vtrade set exclude_systems +Latos` or `/vtrade set exclude_stations +"Latos M-7"` (`+` adds, `-` removes). These are query messages (protocol v2, new names `filters` and `set_filter`), answered by the back end like the other queries. Plugin-only settings (`assist_enabled`, `trade_margin_pct` and the like) stay in the plugin.
+- **In game, by command:** `/evo filters` prints the stored filters. `/evo set <filter> <value>` changes one, for example `/evo set max_systems 3`, `/evo set spaces Itani,UIT`, `/evo set exclude_systems +Latos` or `/evo set exclude_stations +"Latos M-7"` (`+` adds, `-` removes). These are query messages (protocol v2, new names `filters` and `set_filter`), answered by the back end like the other queries. Plugin-only settings (`assist_enabled`, `trade_margin_pct` and the like) stay in the plugin.
 - **In game, in the settings window:** a Filters section shows the values the back end last sent and changes them through the same query. While the back end is down the section is read-only and says why. Query commands need the back end anyway, so nothing is lost.
 
 ### Older plugins
 
-Plugin 0.5.x keeps sending `max_price_age_days`, `allow_grayspace` and `allow_serco` in the query context. The back end accepts and ignores them; the stored filters (or the defaults) decide. With an old plugin, `/vtrade filters` and `/vtrade set` are missing, so filters are changed in the web UI.
+Plugin 0.5.x keeps sending `max_price_age_days`, `allow_grayspace` and `allow_serco` in the query context. The back end accepts and ignores them; the stored filters (or the defaults) decide. With an old plugin, `/evo filters` and `/evo set` are missing, so filters are changed in the web UI.
 
 ## Part 2: tree layout
 
@@ -72,7 +72,7 @@ A shared `TreeTable` component in `web/src/components/`: a table whose rows can 
 | **Stock** (built; in-game `stock -t` waits for the probe) | One row per type of goods (trade goods, ores, gear; drops after the probe), with totals. | The items, as today. A text box above it filters by part of a name, in any order of words (`ore prem` finds "Premium Ferric Ore"). | [#15](https://github.com/bezurn004/erums-virtual-organizer/issues/15) |
 | **Dock panel** | Best trades from here: one row per item, as on Routes. Cargo stays flat (it is short). | | |
 
-**Route order ([#12](https://github.com/bezurn004/erums-virtual-organizer/issues/12), built).** Items are ranked by the profit of their best route (per hold, or the page's sort). Within an item, routes are ordered by profit, then by how close the buy station is to you (systems, then jumps), then by how close the sell station is to the buy station. The API returns this order (`group=item` on `/routes` returns `items: [{item, best, routes: [...]}]`), so the page and `/vtrade routes` agree. Built: `routes` in each group includes the best route first; "close to you" uses `near_sector`, or else where you were last seen; `limit` counts items. `/vtrade routes` still lists single routes; grouping its answer comes with the in-game filter work.
+**Route order ([#12](https://github.com/bezurn004/erums-virtual-organizer/issues/12), built).** Items are ranked by the profit of their best route (per hold, or the page's sort). Within an item, routes are ordered by profit, then by how close the buy station is to you (systems, then jumps), then by how close the sell station is to the buy station. The API returns this order (`group=item` on `/routes` returns `items: [{item, best, routes: [...]}]`), so the page and `/evot routes` agree. Built: `routes` in each group includes the best route first; "close to you" uses `near_sector`, or else where you were last seen; `limit` counts items. `/evot routes` still lists single routes; grouping its answer comes with the in-game filter work.
 
 ### Routes page filters to match the commands ([#17](https://github.com/bezurn004/erums-virtual-organizer/issues/17))
 
@@ -80,7 +80,7 @@ The Routes page gains three boxes, equal to the in-game flags: "This system only
 
 ## Acceptance checks
 
-- Saving a filter in the web UI changes the next `/vtrade routes` answer, and `/vtrade set` changes an open page within a few seconds, without a reload.
+- Saving a filter in the web UI changes the next `/evot routes` answer, and `/evo set` changes an open page within a few seconds, without a reload.
 - A command flag or a page box overrides a stored filter only for that answer; `filters=none` and an empty `preferences` table give today's results.
 - An old plugin (0.5.0) still gets answers, using the stored filters.
 - With the default filters (all spaces, whole universe), Grayspace and Serco stations appear in routes; switching a space off removes its systems at any range.

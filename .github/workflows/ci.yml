@@ -36,18 +36,18 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: vtrade
-          POSTGRES_PASSWORD: vtrade
-          POSTGRES_DB: vtrade_test
+          POSTGRES_USER: evo
+          POSTGRES_PASSWORD: evo
+          POSTGRES_DB: evo_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U vtrade"
+          --health-cmd "pg_isready -U evo"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
     env:
-      VTRADE_TEST_DATABASE_URL: postgresql+psycopg://vtrade:vtrade@localhost:5432/vtrade_test
+      EVO_TEST_DATABASE_URL: postgresql+psycopg://evo:evo@localhost:5432/evo_test
     steps:
       # This repository uses SHA-256 object IDs, which actions/checkout
       # cannot fetch (it asks for the commit as if it were a ref name).
@@ -103,9 +103,9 @@ jobs:
       - name: API types match the API
         run: |
           pip install -e backend
-          python -c "import json; from vtrade.api.app import app; print(json.dumps(app.openapi()))" > /tmp/openapi.json
+          python -c "import json; from evo.api.app import app; print(json.dumps(app.openapi()))" > /tmp/openapi.json
           cd web
-          VTRADE_OPENAPI=/tmp/openapi.json npm run gen:api
+          EVO_OPENAPI=/tmp/openapi.json npm run gen:api
           git diff --exit-code src/api/schema.d.ts || {
             echo "::error::web/src/api/schema.d.ts is out of date: run npm run gen:api in web/ with the API running"; exit 1; }
 
@@ -116,19 +116,19 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: vtrade
-          POSTGRES_PASSWORD: vtrade
-          POSTGRES_DB: vtrade
+          POSTGRES_USER: evo
+          POSTGRES_PASSWORD: evo
+          POSTGRES_DB: evo
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U vtrade"
+          --health-cmd "pg_isready -U evo"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
     env:
-      DATABASE_URL: postgresql+psycopg://vtrade:vtrade@localhost:5432/vtrade
-      VTRADE_WEB_DIR: ${{ github.workspace }}/web/dist
+      DATABASE_URL: postgresql+psycopg://evo:evo@localhost:5432/evo
+      EVO_WEB_DIR: ${{ github.workspace }}/web/dist
     steps:
       - name: Check out
         env:
@@ -151,9 +151,9 @@ jobs:
         working-directory: backend
         run: |
           alembic upgrade head
-          vtrade-seed
-          nohup vtrade-ingest > /tmp/ingest.log 2>&1 &
-          nohup vtrade-api > /tmp/api.log 2>&1 &
+          evo-seed
+          nohup evo-ingest > /tmp/ingest.log 2>&1 &
+          nohup evo-api > /tmp/api.log 2>&1 &
           for i in $(seq 30); do curl -sf http://127.0.0.1:8000/health && break; sleep 1; done
           python ../tools/fake_client.py ../samples/*.ndjson
       - run: npx playwright install --with-deps chromium

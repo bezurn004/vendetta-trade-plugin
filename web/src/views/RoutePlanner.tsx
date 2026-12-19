@@ -206,7 +206,7 @@ export function RoutePlanner() {
         </label>
       </form>
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="like the command">
-        <label className="check" title="Like /vtrade routes -l">
+        <label className="check" title="Like /evot routes -l">
           <input
             type="checkbox"
             checked={q("this_system") === "true"}
@@ -214,7 +214,7 @@ export function RoutePlanner() {
           />
           This system only
         </label>
-        <label className="check" title="Like /vtrade routes -bl">
+        <label className="check" title="Like /evot routes -bl">
           <input
             type="checkbox"
             checked={q("buy_here") === "true"}
@@ -223,7 +223,7 @@ export function RoutePlanner() {
           Buy at the station I'm docked at
         </label>
         {TYPES.map(([code, label]) => (
-          <label key={code} className="check" title={`Like /vtrade routes -t ${code}`}>
+          <label key={code} className="check" title={`Like /evot routes -t ${code}`}>
             <input
               type="checkbox"
               checked={types.has(code)}

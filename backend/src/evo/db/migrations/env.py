@@ -7,8 +7,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine
 
-from vtrade.config import database_url
-from vtrade.db.schema import metadata
+from evo.config import database_url
+from evo.db.schema import metadata
 
 config = context.config
 if config.config_file_name is not None:

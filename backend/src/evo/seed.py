@@ -21,10 +21,10 @@ from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
-from vtrade import config, ids
-from vtrade.db.schema import commodities, stations, system_links, systems
+from evo import config, ids
+from evo.db.schema import commodities, stations, system_links, systems
 
-log = logging.getLogger("vtrade.seed")
+log = logging.getLogger("evo.seed")
 
 
 def read_csv(seed_dir: Path, name: str) -> list[dict[str, str]]:

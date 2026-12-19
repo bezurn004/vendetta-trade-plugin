@@ -11,8 +11,8 @@ from conftest import REPO, SEED_DIR, needs_db
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from vtrade import seed
-from vtrade.db.schema import (
+from evo import seed
+from evo.db.schema import (
     commodities,
     desired_items,
     price_observations,
@@ -22,7 +22,7 @@ from vtrade.db.schema import (
     system_links,
     systems,
 )
-from vtrade.ingest.server import IngestServer
+from evo.ingest.server import IngestServer
 
 pytestmark = needs_db
 
@@ -265,7 +265,7 @@ async def test_tcp_round_trip_with_fake_client(engine):
 async def test_database_error_closes_without_a_reply(engine):
     # A database that cannot be reached: the message must not be acked, so
     # the plugin keeps it and sends it again later.
-    down = create_async_engine("postgresql+psycopg://vtrade:x@127.0.0.1:1/none")
+    down = create_async_engine("postgresql+psycopg://evo:x@127.0.0.1:1/none")
     server = IngestServer(down, SEED_DIR)
     tcp = await server.start("127.0.0.1", 0)
     port = tcp.sockets[0].getsockname()[1]

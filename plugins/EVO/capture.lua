@@ -1,5 +1,5 @@
 --[[
-  VendettaTrade - capture: turns game events into protocol v1 messages
+  EVO - capture: turns game events into protocol v1 messages
   (docs/protocol.md) and adds them to the outbox.
 
   Phase 1 messages:
@@ -10,7 +10,7 @@
     sector_changed    SECTOR_CHANGED
 
   Phase 2 messages (0.4.0, fixed in 0.4.1):
-    inventory_snapshot  entering the game, ENTERED_STATION, /vtrade sync
+    inventory_snapshot  entering the game, ENTERED_STATION, /evo sync
     transaction         TRANSACTION_COMPLETED with a change in credits,
                         described by the INVENTORY_* event before it
     best_price          SYSTEM_BEST_PRICE, only when a price or station changes
@@ -20,13 +20,13 @@
   read leaves the field out.
 ]]
 
-local VT = VendettaTrade
+local EVO = EVO
 
 local capture = {
 	seq = 0,
 	session = nil,
 	last_sector = nil,
-	sent = {}, -- count per message type, for /vtrade status
+	sent = {}, -- count per message type, for /evo status
 	-- What the plugin knows about the player's own items, by inventory ID.
 	-- Inventory IDs belong to one stack of goods (api-findings pattern 4).
 	item_type = {}, -- inventory ID -> item type ID (the merch itemid)
@@ -82,16 +82,16 @@ local function envelope(msg_type, payload, version)
 		type = msg_type,
 		ts = now(),
 		char = char_name() or "unknown",
-		plugin = VT.version,
+		plugin = EVO.version,
 		payload = payload,
 	}
 end
 
 -- Encodes a message and adds it to the outbox. Returns the line.
 local function emit(msg_type, payload)
-	if VT.settings.capture_enabled ~= "YES" then return nil end
-	local line = VT.json.encode(envelope(msg_type, payload))
-	VT.outbox.Add(line)
+	if EVO.settings.capture_enabled ~= "YES" then return nil end
+	local line = EVO.json.encode(envelope(msg_type, payload))
+	EVO.outbox.Add(line)
 	capture.sent[msg_type] = (capture.sent[msg_type] or 0) + 1
 	return line
 end
@@ -116,8 +116,8 @@ end
 
 -- Built fresh on each connect and not kept in the outbox.
 function capture.BuildHello()
-	return VT.json.encode(envelope("hello", {
-		plugin_version = VT.version,
+	return EVO.json.encode(envelope("hello", {
+		plugin_version = EVO.version,
 		systems = system_list(),
 	}))
 end
@@ -416,8 +416,8 @@ function capture.listener:OnEvent(event, a, b, c)
 			capture.BestPrice(tonumber(a), tonumber(b), tonumber(c))
 		end
 	end)
-	if not ok and VT.settings.debug == "YES" then
-		print("[VendettaTrade] capture error in " .. tostring(event) .. ": " .. tostring(err))
+	if not ok and EVO.settings.debug == "YES" then
+		print("[EVO] capture error in " .. tostring(event) .. ": " .. tostring(err))
 	end
 end
 
@@ -441,12 +441,12 @@ end
 
 -- query context (protocol v2) -----------------------------------------------
 
--- Where the player is and what they carry, for /vtrade queries. Goods are
+-- Where the player is and what they carry, for /evo queries. Goods are
 -- those in the ship (location 0) and, when docked, stored at this station.
 function capture.QueryContext()
 	local station = get(GetCurrentStationID)
 	-- GUESS: PlayerInStation() is true while docked (wiki API index); when
-	-- it is missing, a station ID means docked, as in /vtrade dump.
+	-- it is missing, a station ID means docked, as in /evod dump.
 	local docked = get(PlayerInStation)
 	if docked == nil then docked = station ~= nil and station ~= 0 end
 	if not docked then station = nil end
@@ -477,10 +477,10 @@ function capture.QueryContext()
 		cargo_max = get(GetActiveShipMaxCargo),
 		cargo_used = get(GetActiveShipCargoCount),
 		held = held,
-		max_price_age_days = tonumber(VT.settings.max_price_age_days),
-		allow_grayspace = VT.settings.allow_grayspace == "YES",
-		allow_serco = VT.settings.allow_serco == "YES",
+		max_price_age_days = tonumber(EVO.settings.max_price_age_days),
+		allow_grayspace = EVO.settings.allow_grayspace == "YES",
+		allow_serco = EVO.settings.allow_serco == "YES",
 	}
 end
 
-VT.capture = capture
+EVO.capture = capture

@@ -1,12 +1,12 @@
 --[[
-  VendettaTrade - debug probes (from Phase 0).
+  EVO - debug probes (from Phase 0).
 
   These commands show what the game's API really returns, so the results
   can be written into docs/api-findings.md:
 
-    /vtrade dump              station, IDs, market, sellable and desired items
-    /vtrade events on|off     print game events and their arguments to chat
-    /vtrade events save       save the recent event log to a file
+    /evod dump              station, IDs, market, sellable and desired items
+    /evod events on|off     print game events and their arguments to chat
+    /evod events save       save the recent event log to a file
 
   The Phase 0 cache file test and station ID scan were removed in 0.3.0:
   the cache file is now the outbox (outbox.lua), and the scan could not
@@ -18,7 +18,7 @@
   error becomes a line of text instead of an error in the game.
 ]]
 
-local VT = VendettaTrade
+local EVO = EVO
 
 local probe = {}
 
@@ -30,7 +30,7 @@ local probe = {}
 probe.LOG_NOTES_ID = 4771   -- copy of the last dump / event log
 
 local function msg(text)
-	print("[VendettaTrade] " .. tostring(text))
+	print("[EVO] " .. tostring(text))
 end
 
 -- Calls f() in protected mode. Returns true and f's results, or false and
@@ -55,7 +55,7 @@ local function show(v, limit)
 	limit = limit or 120
 	local s
 	if type(v) == "table" then
-		local ok, enc = pcall(VT.json.encode, v)
+		local ok, enc = pcall(EVO.json.encode, v)
 		s = ok and enc or tostring(v)
 	elseif type(v) == "string" then
 		s = string.format("%q", v)
@@ -130,7 +130,7 @@ end
 -- Dump ----------------------------------------------------------------------
 
 --[[
-  Collects everything /vtrade dump shows. Returns a list of lines.
+  Collects everything /evod dump shows. Returns a list of lines.
   max_items limits the merch and sellable lists (nil = 10).
 ]]
 function probe.CollectDump(max_items)
@@ -138,7 +138,7 @@ function probe.CollectDump(max_items)
 	local out = {}
 	local function add(s) out[#out + 1] = s end
 
-	add("=== VendettaTrade dump, plugin " .. VT.version .. " ===")
+	add("=== EVO dump, plugin " .. EVO.version .. " ===")
 	local okt, now = try(function() return os.time() end)
 	add("os.time(): " .. (okt and tostring(now) or ("ERROR " .. now)))
 
@@ -246,7 +246,7 @@ function probe.CollectDump(max_items)
 			end
 		end
 		if n > max_items then
-			add("  ... " .. (n - max_items) .. " more (use /vtrade dump all)")
+			add("  ... " .. (n - max_items) .. " more (use /evod dump all)")
 		end
 	end
 
@@ -449,7 +449,7 @@ function probe.listener:OnEvent(event, ...)
 			table.remove(probe.event_log, 1)
 		end
 		-- SYSTEM_BEST_PRICE arrives in bursts, one line per cargo item about
-		-- once a minute, so chat shows it only with /vtrade events all.
+		-- once a minute, so chat shows it only with /evod events all.
 		if probe.events_on and (event ~= "SYSTEM_BEST_PRICE" or probe.events_all) then
 			msg("event " .. line)
 		end
@@ -482,4 +482,4 @@ function probe.SaveEventLog()
 	end
 end
 
-VT.probe = probe
+EVO.probe = probe

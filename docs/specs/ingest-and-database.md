@@ -1,7 +1,7 @@
 # Spec: ingest service and database
 
 - **Epic:** trade data capture ([decision 0007](../decisions/0007-trading-first.md))
-- **Components:** `backend/src/vtrade/ingest`, PostgreSQL 16, Alembic migrations
+- **Components:** `backend/src/evo/ingest`, PostgreSQL 16, Alembic migrations
 - **Roadmap:** Phase 1, Phase 2 message types
 - **Status:** Phase 1 done (0.3.0, tested in game 2026-12-14). Phase 2 types built in 0.4.0, tested in game 2026-12-15, corrected in 0.4.1
 
@@ -11,10 +11,10 @@ Receive every plugin message, store it unchanged, and keep the working tables up
 
 ## Ingest service
 
-Built in Phase 1: `backend/src/vtrade/ingest/`.
+Built in Phase 1: `backend/src/evo/ingest/`.
 
 - `asyncio` TCP server listening on `0.0.0.0:47700` inside the container. It is published to the host as `127.0.0.1:47700` only, never exposed to the network.
-- Validates each line against **Pydantic** models per message type (`vtrade/models/messages.py`). Phase 1 accepts `hello`, `docked`, `station_snapshot` and `sector_changed`; Phase 2 adds `inventory_snapshot`, `transaction` and `best_price`. Other types get a nack.
+- Validates each line against **Pydantic** models per message type (`evo/models/messages.py`). Phase 1 accepts `hello`, `docked`, `station_snapshot` and `sector_changed`; Phase 2 adds `inventory_snapshot`, `transaction` and `best_price`. Other types get a nack.
 - In one database transaction:
   1. Insert into `raw_events`. A unique constraint on `msg_id` makes duplicates a no-op (they are still acked).
   2. Update the working tables.
@@ -34,7 +34,7 @@ Seed IDs are worked out, not seen ([decision 0009](../decisions/0009-seed-statio
 
 ## Database
 
-Schema changes are managed with **Alembic** migrations (`backend/src/vtrade/db/migrations/`); the tables are also described in `vtrade/db/schema.py`. All tables key on the game's own IDs ([decision 0006](../decisions/0006-game-ids-as-keys.md)). Names and grid labels (e.g. `Itan J-11`) are shown alongside but are not keys.
+Schema changes are managed with **Alembic** migrations (`backend/src/evo/db/migrations/`); the tables are also described in `evo/db/schema.py`. All tables key on the game's own IDs ([decision 0006](../decisions/0006-game-ids-as-keys.md)). Names and grid labels (e.g. `Itan J-11`) are shown alongside but are not keys.
 
 Phase 1 tables (migration `0001`):
 
@@ -70,7 +70,7 @@ Universe map (migration `0004`):
 **Views:**
 
 - `latest_prices` (migration `0002`): newest buy and newest sell price per station and item, each with its time; sell prices include `best_price` observations. See [api-and-analysis.md](api-and-analysis.md#latest-prices).
-- Producer map and route candidates are worked out in Python (`vtrade/analysis/`) over `latest_prices`, not as views, so they can be tested with fixed data.
+- Producer map and route candidates are worked out in Python (`evo/analysis/`) over `latest_prices`, not as views, so they can be tested with fixed data.
 - Later (Phase 4): `price_recovery`, the sell-price series after each large `transaction` sale, to estimate the recovery rate.
 
 ## Reference data
@@ -79,7 +79,7 @@ Seed `systems`, `system_links`, `stations` and `commodities` from the CSVs in `d
 
 Grayspace systems: Bractus, Edras, Helios, Latos, Odia, Pelatus, Sedina, Ukari.
 
-The loader (`vtrade-seed`, run on every start) only adds rows that are missing; it never overwrites what the game has confirmed. It also fills in a missing map position by system name, and after `hello` corrects a system ID, ingest refills map positions and rebuilds `system_links` from the CSVs. `db-batch/add_ids.py` writes the ID columns into the CSVs.
+The loader (`evo-seed`, run on every start) only adds rows that are missing; it never overwrites what the game has confirmed. It also fills in a missing map position by system name, and after `hello` corrects a system ID, ingest refills map positions and rebuilds `system_links` from the CSVs. `db-batch/add_ids.py` writes the ID columns into the CSVs.
 
 | CSV | Columns | Notes |
 |---|---|---|
@@ -100,4 +100,4 @@ Not imported by default ([decision 0004](../decisions/0004-spreadsheet-data.md))
 - Restarting the back end loses nothing.
 - Tests (pytest) cover validation, deduplication, ack and nack. CI runs `ruff` and `pytest` on every pull request.
 
-Tests that need a database use `VTRADE_TEST_DATABASE_URL` and wipe that database, so it must not hold real data. Docker Compose creates a separate `vtrade_test` database for them: `docker compose exec ingest pytest`.
+Tests that need a database use `EVO_TEST_DATABASE_URL` and wipe that database, so it must not hold real data. Docker Compose creates a separate `evo_test` database for them: `docker compose exec ingest pytest`.

@@ -49,7 +49,7 @@ Added in plugin 0.4.0. Only the fields in **bold** are required; the plugin leav
 
 | `type` | When | Payload |
 |---|---|---|
-| `inventory_snapshot` | Entering the game (`reason` `login`), `ENTERED_STATION` (`dock`), `/vtrade sync` (`sync`) | **`reason`**; **`items`**: `[{`**`inventory_id`**`, item_type_id, name, quantity, location, unit_cost}]`, everything you own, in the ship (`location` 0) and at every station (`location` = station ID). `item_type_id` comes from `GetInventoryItemType` (0.4.1). The game gives no item kind, so ships and weapons are included; an optional `type` is still accepted |
+| `inventory_snapshot` | Entering the game (`reason` `login`), `ENTERED_STATION` (`dock`), `/evo sync` (`sync`) | **`reason`**; **`items`**: `[{`**`inventory_id`**`, item_type_id, name, quantity, location, unit_cost}]`, everything you own, in the ship (`location` 0) and at every station (`location` = station ID). `item_type_id` comes from `GetInventoryItemType` (0.4.1). The game gives no item kind, so ships and weapons are included; an optional `type` is still accepted |
 | `transaction` | `TRANSACTION_COMPLETED`, when credits changed | **`kind`** (`buy`, `sell` or `other`), **`credits_change`**, `credits_after`, `station_id`, `inventory_id`, `item_type_id`, `item_name`, `quantity`, `unit_price`, `unit_cost` (what was paid per unit, on sales) |
 | `best_price` | `SYSTEM_BEST_PRICE`, when an item's price or station changed since the last one sent | **`price`** (the game's number, which is the price for the whole stack: [api-findings](api-findings.md#summary-of-patterns), pattern 13), `quantity` (the stack's size, from 0.4.1), **`station_id`** (converted from `location_id`), `location_id` (the game's `sectorid * 100 + n`), `inventory_id`, `item_type_id`, `item_name`, `system_id`. Ingest stores `price / quantity`; without `quantity` the price is not used for routes |
 
@@ -59,13 +59,13 @@ Price changes while docked are sent as `station_snapshot` with `reason` `price_u
 
 ## Protocol v2: queries (Phase 3)
 
-v2 adds one type, `query`, for the `/vtrade routes`, `here`, `best`, `stock` and `ledger` commands ([decision 0013](decisions/0013-in-game-query-commands.md), [in-game-commands.md](specs/in-game-commands.md)). Only queries are sent as `"v": 2`; every event above is still sent as v1, so a plugin of this version does not lose data if it talks to an older back end. The server accepts both versions; a `query` with `"v": 1` is nacked.
+v2 adds one type, `query`, for the `/evot routes`, `here`, `best` and `/evo stock`, `ledger` commands ([decision 0013](decisions/0013-in-game-query-commands.md), [in-game-commands.md](specs/in-game-commands.md)). Only queries are sent as `"v": 2`; every event above is still sent as v1, so a plugin of this version does not lose data if it talks to an older back end. The server accepts both versions; a `query` with `"v": 1` is nacked.
 
 | `type` | When | Payload |
 |---|---|---|
 | `query` | A query command is typed. Sent only while connected; never kept in the outbox, never stored | **`name`** (`routes`, `here`, `best`, `stock`, `ledger`); `args`: the words typed after the command, as a list (`["-j", "3"]`); `context`: `docked`, `station_id` (when docked), `sector_id`, `credits`, `cargo_max`, `cargo_used`, `held` (`[{item_type_id, name, quantity, unit_cost, location}]`: goods in the ship, location 0, and stored at this station), and the settings `max_price_age_days`, `allow_grayspace`, `allow_serco` |
 
-The query's `id` starts with `q-`. The server parses the flags itself, so a flag can change without a plugin update, and answers with `{"reply": "<id>", "lines": ["...", "..."]}`: chat lines ready to print, at most 60. The plugin shows 10 at a time (`/vtrade more` for the rest). A bad flag is answered with a usage line, not a nack. If the database fails, the reply is one line saying so, and the connection stays open.
+The query's `id` starts with `q-`. The server parses the flags itself, so a flag can change without a plugin update, and answers with `{"reply": "<id>", "lines": ["...", "..."]}`: chat lines ready to print, at most 60. The plugin shows 10 at a time (`/evo more` for the rest). A bad flag is answered with a usage line, not a nack. If the database fails, the reply is one line saying so, and the connection stays open.
 
 ## Server reply
 

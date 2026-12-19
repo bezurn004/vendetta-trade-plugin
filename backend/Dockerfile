@@ -1,5 +1,5 @@
 # Image for the ingest service and the API (docker-compose.yml picks the
-# command: the default below runs ingest; the api service runs vtrade-api).
+# command: the default below runs ingest; the api service runs evo-api).
 # Build context is the repository root (see docker-compose.yml).
 
 # Stage 1: build the web UI (web/), so no Node install is needed on the PC.
@@ -31,7 +31,7 @@ COPY samples /app/samples
 COPY tools /app/tools
 COPY --from=web /web/dist /app/web/dist
 
-ENV VTRADE_SEED_DIR=/app/db-batch/seed \
-    VTRADE_WEB_DIR=/app/web/dist
+ENV EVO_SEED_DIR=/app/db-batch/seed \
+    EVO_WEB_DIR=/app/web/dist
 EXPOSE 47700 8000
-CMD ["sh", "-c", "alembic upgrade head && vtrade-seed && vtrade-ingest"]
+CMD ["sh", "-c", "alembic upgrade head && evo-seed && evo-ingest"]

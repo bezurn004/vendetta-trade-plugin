@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 // During development (npm run dev), API calls go to the api container on
 // port 8000. The paths below are the API's own; the app uses hash URLs, so
 // none of its pages clash with them.
-const api = process.env.VTRADE_API ?? "http://127.0.0.1:8000";
+const api = process.env.EVO_API ?? "http://127.0.0.1:8000";
 const apiPaths = [
   "/health",
   "/stations",

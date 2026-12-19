@@ -5,7 +5,7 @@
 
 ## Goal
 
-Record Vendetta Online market and cargo data automatically while you play, keep its full history, and show it where it helps: latest prices, profitable routes, price history, stockpiles and a trade ledger, in the browser and through `/vtrade` commands in game.
+Record Vendetta Online market and cargo data automatically while you play, keep its full history, and show it where it helps: latest prices, profitable routes, price history, stockpiles and a trade ledger, in the browser and through `/evo` commands in game.
 
 ## Scope
 

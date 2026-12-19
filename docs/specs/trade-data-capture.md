@@ -1,7 +1,7 @@
 # Spec: trade data capture (plugin)
 
 - **Epic:** trade data capture ([decision 0007](../decisions/0007-trading-first.md))
-- **Component:** Lua plugin, `plugins/VendettaTrade`
+- **Component:** Lua plugin, `plugins/EVO`
 - **Roadmap:** Phase 0 (prove the API), Phase 1 (send core messages), Phase 2 (ledger and inventory messages)
 - **Status:** Phase 1 done (plugin 0.3.0, tested in game 2026-12-14). Phase 2 built in 0.4.0, tested in game 2026-12-15, corrected in 0.4.1
 
@@ -13,7 +13,7 @@ Record market and cargo data automatically while the player plays. Docking at a 
 
 The v0.1.0 skeleton has:
 
-- the `/vtrade` command
+- the `/evo` command
 - a settings window
 - settings stored with `gkini` (in `config.ini`)
 - `GUESS` markers for API behaviour the docs do not confirm
@@ -41,7 +41,7 @@ Keep these conventions.
 | Shortage list ("reserves running low") | `ENTERED_STATION`, `STATION_UPDATE_DESIREDITEMS` | `GetNumStationDesiredItems`, `GetStationDesiredItem(i)` | Verify |
 | Best sale price in the system for cargo (jettison-screen data) | `SYSTEM_BEST_PRICE` (args: itemid, price, station location ID, per the wiki) | `GetBestPriceInfoOfItem(item)` | Verify |
 | Trades for the ledger | `TRANSACTION_COMPLETED`, `INVENTORY_ADD/UPDATE/REMOVE` | `GetInventoryItemInfo`, `GetInventoryItemUnitCost`, `GetMoney` | Verify that event payloads let us work out quantity and price |
-| Full inventory at all stations (replaces manual reconciliation) | On login, on dock, and on `/vtrade sync` | `PlayerInventoryPairs`, `GetInventoryItemLocation`, `GetInventoryItemQuantity` | Verify |
+| Full inventory at all stations (replaces manual reconciliation) | On login, on dock, and on `/evo sync` | `PlayerInventoryPairs`, `GetInventoryItemLocation`, `GetInventoryItemQuantity` | Verify |
 | Credits | Dock and transactions | `GetMoney` | Likely fine |
 | Ship and cargo capacity | Dock, `SHIP_CHANGED` | `GetActiveShipName`, `GetActiveShipMaxCargo`, `GetActiveShipCargoCount` | Likely fine |
 | Sector map (which sectors connect, for jump counting) | `SECTOR_CHANGED` | `GetCurrentSectorid`, `SplitSectorID`, `GetSystemID` | Record each consecutive pair of sectors as an edge |
@@ -82,7 +82,7 @@ Files: `outbox.lua` (outbox and cache file), `net.lua` (back-end client), `captu
 
 | Event | Messages |
 |---|---|
-| Connect (on entering the game, after a reload in game, after `/vtrade connect`, and on every reconnect) | `hello`, then everything in the outbox |
+| Connect (on entering the game, after a reload in game, after `/evo connect`, and on every reconnect) | `hello`, then everything in the outbox |
 | `ENTERED_STATION` | `docked`, `station_snapshot` (`reason` `dock`) |
 | `STATION_UPDATE_PRICE` | `station_snapshot` (`reason` `price_update`) |
 | `SECTOR_CHANGED` | `sector_changed`, with the previous sector the plugin remembered |
@@ -103,7 +103,7 @@ What it sends is in [protocol.md](../protocol.md#phase-2-types).
 |---|---|
 | Entering the game (and a reload in game) | `inventory_snapshot` (`reason` `login`) |
 | `ENTERED_STATION` | `docked`, `station_snapshot`, `inventory_snapshot` (`reason` `dock`) |
-| `/vtrade sync` | `inventory_snapshot` (`reason` `sync`) |
+| `/evo sync` | `inventory_snapshot` (`reason` `sync`) |
 | `INVENTORY_ADD`, `INVENTORY_UPDATE`, `INVENTORY_REMOVE` | nothing yet: the plugin notes how the stack's quantity changed |
 | `TRANSACTION_COMPLETED` with a change in credits | `transaction`, built from the noted change and the change in credits |
 | `SYSTEM_BEST_PRICE` | `best_price`, only when that item's price or station differs from the last one sent |
@@ -125,28 +125,28 @@ What the Phase 2 test found (2026-12-15, [api-findings](../api-findings.md#summa
   - Keep queueing, up to 5,000 messages or 4 MB. Above either, drop the oldest and report the count once ([decision 0010](../decisions/0010-outbox-limits.md)).
   - Chat gets one line when the back end cannot be reached and one when it is back, never one per retry.
 - **Saving the outbox when the game closes** follows [decision 0008](../decisions/0008-outbox-persistence.md): a dedicated cache file, `SaveSystemNotes` with reserved ID 4770 (`settings/<character>/system4770notes.txt`). It is written 3 s after each change and read back when the player enters the game ([decision 0010](../decisions/0010-outbox-limits.md)). If a write fails, the player gets one chat line saying how many updates would be lost if the game closed.
-- A nacked message is dropped (the server would refuse it again) and counted in `/vtrade status`.
+- A nacked message is dropped (the server would refuse it again) and counted in `/evo status`.
 
 ## Commands and settings
 
-New commands (extending the existing `/vtrade`):
+New commands (extending the existing `/evo`):
 
 | Command | Purpose |
 |---|---|
-| `/vtrade status` | A short summary (0.4.0): version and how many Lua files loaded; the connection; acks, last ack, refusals and unsent updates; capture, debug and event-display settings; what was captured this session |
-| `/vtrade status files` | Each Lua file and whether it loaded (0.4.0) |
-| `/vtrade connect` / `disconnect` | Manual control (0.3.0). `disconnect` keeps capturing into the outbox. |
-| `/vtrade sync` | Send a full inventory snapshot now (0.4.0) |
-| `/vtrade dump [all]` | Phase 0 debug: print what would be captured at this station to chat (built in 0.2.0) |
-| `/vtrade ping` | Phase 0: connect to the back end, send one `hello` line, show the reply (built in 0.2.0) |
-| `/vtrade events on\|all\|off\|save` | Phase 0: show game events and their arguments in chat (`all` includes `SYSTEM_BEST_PRICE`), or save the last 1,000 to a file (built in 0.2.0, extended in 0.2.1) |
-| `/vtrade idscan`, `/vtrade cachetest` | Phase 0 only; removed in 0.3.0. The scan could not find real stations, and the cache file is now the outbox. |
+| `/evo status` | A short summary (0.4.0): version and how many Lua files loaded; the connection; acks, last ack, refusals and unsent updates; capture, debug and event-display settings; what was captured this session |
+| `/evo status files` | Each Lua file and whether it loaded (0.4.0) |
+| `/evo connect` / `disconnect` | Manual control (0.3.0). `disconnect` keeps capturing into the outbox. |
+| `/evo sync` | Send a full inventory snapshot now (0.4.0) |
+| `/evod dump [all]` | Phase 0 debug: print what would be captured at this station to chat (built in 0.2.0) |
+| `/evod ping` | Phase 0: connect to the back end, send one `hello` line, show the reply (built in 0.2.0) |
+| `/evod events on\|all\|off\|save` | Phase 0: show game events and their arguments in chat (`all` includes `SYSTEM_BEST_PRICE`), or save the last 1,000 to a file (built in 0.2.0, extended in 0.2.1) |
+| `/vtrade idscan`, `/vtrade cachetest` | Phase 0 only; removed in 0.3.0, before the rename to EVO. The scan could not find real stations, and the cache file is now the outbox. |
 
-In 0.4.0, `/vtrade status` is five or six lines:
+Since 0.4.0, `/evo status` is five or six lines (`/vtrade status` before 0.6.0):
 
 ```
-VendettaTrade 0.4.0
-  Lua files loaded [5]: verbose check file status with '/vtrade status files'
+EVO 0.6.0
+  Lua files loaded [5]: verbose check file status with '/evo status files'
   connection: connected (127.0.0.1:47700)
   acks: 12, last: 3 secs ago, refused: 0, unsent updates: 0 (0 KB)
   capture: on, debug (dump on dock): off, events display: off, event records 40
@@ -155,7 +155,7 @@ VendettaTrade 0.4.0
 
 A file that failed to load is counted on the second line, and the last connection error is added to the connection line. The last refused update, dropped updates, a cache file error and the last ping each add a line only when there is one.
 
-New settings (in `config.ini` under `[VendettaTrade]`):
+New settings (in `config.ini` under `[EVO]`):
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -170,9 +170,9 @@ The `cargo_alert_pct` placeholder can stay for a later mining feature.
 
 ---
 
-New settings need validators in `main.lua`, because `/vtrade set` only accepts keys it knows.
+New settings need validators in `main.lua`, because `/evo set` only accepts keys it knows.
 
-## Phase 0 debug: `/vtrade dump`
+## Phase 0 debug: `/evod dump`
 
 On docking, or when typed, print to chat:
 

@@ -1,9 +1,9 @@
 {
-  "name": "vtrade-web",
+  "name": "evo-web",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
-  "description": "VendettaTrade web UI (served by the api container)",
+  "description": "EVO (Erum's Virtual Organizer) web UI (served by the api container)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -12,7 +12,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "gen:api": "openapi-typescript ${VTRADE_OPENAPI:-http://127.0.0.1:8000/openapi.json} -o src/api/schema.d.ts"
+    "gen:api": "openapi-typescript ${EVO_OPENAPI:-http://127.0.0.1:8000/openapi.json} -o src/api/schema.d.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",

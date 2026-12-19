@@ -10,7 +10,7 @@ Read `docs/DESIGN.md` before starting work. It holds the goals, architecture and
 Work on the current phase of the epic you were asked about (the core epic unless told otherwise), and tick its checkboxes in that phase document as items are finished. A feature that fits no epic's purpose is raised with Blair first. When a change alters a spec, update the spec in the same pull request.
 
 ## Project in one paragraph
-VendettaTrade records Vendetta Online market and cargo data automatically. A Lua plugin in the game client sends newline-delimited JSON over TCP to `127.0.0.1:47700`. A Python ingest service in Docker stores it in PostgreSQL. A FastAPI service and a browser UI show prices, routes, stockpiles and a ledger. Everything runs locally on a Windows PC with Docker Desktop (WSL 2).
+EVO (Erum's Virtual Organizer) records Vendetta Online market and cargo data automatically. A Lua plugin in the game client sends newline-delimited JSON over TCP to `127.0.0.1:47700`. A Python ingest service in Docker stores it in PostgreSQL. A FastAPI service and a browser UI show prices, routes, stockpiles and a ledger. Everything runs locally on a Windows PC with Docker Desktop (WSL 2).
 
 ## Conventions
 - **Price naming:** `buy_price` = what the station charges the player; `sell_price` = what the station pays the player. Use these names everywhere.
@@ -25,8 +25,8 @@ VendettaTrade records Vendetta Online market and cargo data automatically. A Lua
 
 ## Useful commands (once they exist)
 - `docker compose up -d` starts db, ingest and api (API docs at http://127.0.0.1:8000/docs)
-- `docker compose exec ingest pytest` runs the back-end tests in Docker; locally, `pytest` in `backend/` with `VTRADE_TEST_DATABASE_URL` set
+- `docker compose exec ingest pytest` runs the back-end tests in Docker; locally, `pytest` in `backend/` with `EVO_TEST_DATABASE_URL` set
 - `pytest plugins/tests -p no:asyncio` runs the plugin tests (Lua 5.1 through lupa)
 - `python tools/fake_client.py samples/*.ndjson` replays captured messages into ingest
 - Web UI (`web/`): `npm ci`, then `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run e2e`; `npm run gen:api` (API running) after any API change
-- In game: `/lua ReloadInterface()` reloads the plugin; `/vtrade status` shows the connection state
+- In game: `/lua ReloadInterface()` reloads the plugin; `/evo status` shows the connection state

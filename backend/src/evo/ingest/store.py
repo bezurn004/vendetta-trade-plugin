@@ -14,8 +14,8 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from vtrade import config, ids, seed
-from vtrade.db.schema import (
+from evo import config, ids, seed
+from evo.db.schema import (
     best_price_observations,
     characters,
     commodities,
@@ -31,7 +31,7 @@ from vtrade.db.schema import (
     systems,
     transactions,
 )
-from vtrade.models.messages import (
+from evo.models.messages import (
     BestPrice,
     Docked,
     Hello,
@@ -42,7 +42,7 @@ from vtrade.models.messages import (
     Transaction,
 )
 
-log = logging.getLogger("vtrade.ingest")
+log = logging.getLogger("evo.ingest")
 
 
 def _time(ts: int) -> datetime:

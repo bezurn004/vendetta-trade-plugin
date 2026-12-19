@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from vtrade.models.messages import MessageError, StationSnapshot, parse_message
+from evo.models.messages import MessageError, StationSnapshot, parse_message
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples"
 

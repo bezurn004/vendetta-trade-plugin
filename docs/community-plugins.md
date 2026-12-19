@@ -1,4 +1,4 @@
-# How VendettaTrade compares with community trade and mining plugins
+# How EVO compares with community trade and mining plugins
 
 Researched 2026-12-18. Sources: the Trade Assistant 2.1.1 download (main.lua, CHANGELOG, LICENSE), the [VOUPR plugin list](https://voupr.spenced.com/list.php), and Vendetta Online forum threads. What came of it: issues [#39](https://github.com/bezurn004/erums-virtual-organizer/issues/39), [#40](https://github.com/bezurn004/erums-virtual-organizer/issues/40), [#41](https://github.com/bezurn004/erums-virtual-organizer/issues/41), [#42](https://github.com/bezurn004/erums-virtual-organizer/issues/42), [#43](https://github.com/bezurn004/erums-virtual-organizer/issues/43), [#44](https://github.com/bezurn004/erums-virtual-organizer/issues/44), [#45](https://github.com/bezurn004/erums-virtual-organizer/issues/45), [#46](https://github.com/bezurn004/erums-virtual-organizer/issues/46).
 
@@ -29,7 +29,7 @@ Researched 2026-12-18. Sources: the Trade Assistant 2.1.1 download (main.lua, CH
 
 No other plugin found keeps price history, sends data to a local database, or has a browser UI.
 
-## Where VendettaTrade is ahead
+## Where EVO is ahead
 
 - Full price history in PostgreSQL (`raw_events` append-only) instead of latest price only.
 - Ledger built from real trades, stockpile across stations, shortages, producer map.
@@ -38,7 +38,7 @@ No other plugin found keeps price history, sends data to a local database, or ha
 
 ## Where it lacks, compared with TA2
 
-- **Setup:** TA2 is drop-in with nothing else to run; VendettaTrade needs Docker Desktop. TA2 also works on Android and iOS; ours cannot (no local server on a phone).
+- **Setup:** TA2 is drop-in with nothing else to run; EVO needs Docker Desktop. TA2 also works on Android and iOS; ours cannot (no local server on a phone).
 - **Universe-wide best prices:** if `GetBestPriceInfoOfItem` really returns four values, we are throwing away the galactic best price and station. Our api-findings records only two values.
 - **Crystal prices** (`price2`) for non-premium players, and the **dynamic economy** flag (Latos stations).
 - **Target and scan value** on the HUD.
@@ -48,7 +48,7 @@ No other plugin found keeps price history, sends data to a local database, or ha
 ## Ideas worth borrowing (by value)
 
 1. **Probe `GetBestPriceInfoOfItem` for four return values** (core, small). If confirmed, send the universe-wide best price with `best_price`. Biggest data gain for the least work.
-2. **`/vtrade value` or a `target_print` setting** (core, Phase 4): best known sell price of a targeted crate or scanned cargo, coloured by credits per cu. Could ask the back end or use a small local cache. Good for a screenshot too.
+2. **`/evot value` or a `target_print` setting** (core, Phase 4): best known sell price of a targeted crate or scanned cargo, coloured by credits per cu. Could ask the back end or use a small local cache. Good for a screenshot too.
 3. **Record `price2` and `IsDynamicEconomyStation()`** in `station_snapshot` (protocol bump) and show crystals and a "D" badge in the web UI.
 4. **Set nav from a route row** (assisted-trading A1): reuse the `NavRoute.SetFinalDestination` approach; preselect stations from the current nav route.
 5. **Swap buy/sell stations** button on the Routes page for the return trip.
@@ -58,7 +58,7 @@ No other plugin found keeps price history, sends data to a local database, or ha
 
 ## Licensing
 
-- VendettaTrade is GPL-3.0.
+- EVO is GPL-3.0.
 - TA2's file covers Snib's 2022 work under MIT, which may be copied into a GPL project if the MIT notice is kept. The 2014 Mad Miner Moda code has "license unknown", and the two are mixed in one file, so **do not copy TA2 code verbatim**.
 - Ideas, game API names and event usage are not protected: reimplement them in our own code and credit TA2, Catalog and Snib in the README or CHANGELOG ("inspired by"). Confirmed API facts go in `docs/api-findings.md` with TA2 as the source until our own probe confirms them.
 - Importing a TA2 save file is fine: it is the player's own data.

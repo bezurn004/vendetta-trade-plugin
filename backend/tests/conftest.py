@@ -1,10 +1,10 @@
 """Test fixtures.
 
 Database tests need an empty PostgreSQL database that they may wipe, named
-by VTRADE_TEST_DATABASE_URL, for example
-postgresql+psycopg://vtrade:vtrade@127.0.0.1:5432/vtrade_test
+by EVO_TEST_DATABASE_URL, for example
+postgresql+psycopg://evo:evo@127.0.0.1:5432/evo_test
 Without it they are skipped. In Docker: docker compose run --rm ingest pytest
-(compose sets it to a separate vtrade_test database).
+(compose sets it to a separate evo_test database).
 """
 
 from __future__ import annotations
@@ -18,14 +18,14 @@ from alembic.config import Config
 from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from vtrade import seed
+from evo import seed
 
 BACKEND = Path(__file__).resolve().parents[1]
 REPO = BACKEND.parent
 SEED_DIR = REPO / "db-batch" / "seed"
-TEST_DB = os.environ.get("VTRADE_TEST_DATABASE_URL")
+TEST_DB = os.environ.get("EVO_TEST_DATABASE_URL")
 
-needs_db = pytest.mark.skipif(not TEST_DB, reason="VTRADE_TEST_DATABASE_URL is not set")
+needs_db = pytest.mark.skipif(not TEST_DB, reason="EVO_TEST_DATABASE_URL is not set")
 
 
 def reset_database() -> None:

@@ -144,7 +144,7 @@ export function Stockpile() {
       {d && !d.taken_at && (
         <Empty>
           No inventory recorded yet. Log in or dock with the plugin running, or type{" "}
-          <code>/vtrade sync</code> in game.
+          <code>/evo sync</code> in game.
         </Empty>
       )}
       {d?.taken_at && (

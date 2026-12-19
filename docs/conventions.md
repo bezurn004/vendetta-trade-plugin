@@ -48,7 +48,7 @@ This project follows the working habits that professional software teams use. Ea
 **What:** a GitHub Projects board shows issues and PRs as cards in columns (Backlog, Ready, In progress, In review, Done).
 
 **How to set it up (about two minutes):**
-1. On your GitHub profile, **Projects**, **New project**, pick the **Board** template, name it "VendettaTrade".
+1. On your GitHub profile, **Projects**, **New project**, pick the **Board** template, name it "EVO".
 2. In the project's settings, link it to this repository.
 3. In **Workflows**, turn on "Item added to project", "Item closed" and "Pull request merged" so cards move by themselves.
 4. On the repository's Issues tab, select all open issues and use **Projects** to add them.
